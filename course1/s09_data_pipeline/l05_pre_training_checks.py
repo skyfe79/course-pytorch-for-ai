@@ -1,3 +1,5 @@
+import math
+
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
@@ -53,6 +55,19 @@ def check_shapes(model, loader):
     return images, labels
 
 
+def check_initial_loss(model, images, labels):
+    criterion = nn.CrossEntropyLoss()
+    with torch.no_grad():
+        loss = criterion(model(images), labels).item()
+    expected = math.log(NUM_CLASSES)
+    print(f"Initial loss={loss:.4f}, ln(C)={expected:.4f}")
+    if abs(loss - expected) > 0.5:
+        print("WARNING: Initial loss is far from ln(C).")
+    else:
+        print("OK: Initial loss is close to ln(C).")
+    return loss
+
+
 def main():
     transform = v2.Compose(
         [
@@ -77,6 +92,8 @@ def main():
         check_shapes(model, [(images.squeeze(1), labels)])
     except AssertionError as error:
         print(f"Deliberate shape failure caught: {error}")
+
+    check_initial_loss(model, images, labels)
 
 
 if __name__ == "__main__":

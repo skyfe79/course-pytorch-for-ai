@@ -1,3 +1,5 @@
+import math
+
 import torch
 
 from common.seed import set_seed
@@ -35,9 +37,29 @@ def train(x, y, lr=0.1, steps=200):
     return w, b
 
 
+def compare_nll(x, y, w, b):
+    const = 0.5 * math.log(2 * math.pi)
+    print(f"const: {const:.6f}")
+    print(
+        f"{'w0':>10} {'b0':>10} {'mse':>10} {'nll':>10} "
+        f"{'nll - 0.5 * mse':>16}"
+    )
+    for w0, b0 in ((0.0, 0.0), (1.0, 0.5), (2.0, 1.0), (w, b)):
+        pred = w0 * x + b0
+        mse = ((pred - y) ** 2).mean()
+        nll = -torch.distributions.Normal(pred, 1.0).log_prob(y).mean()
+        difference = nll - 0.5 * mse
+        print(
+            f"{w0:10.6f} {b0:10.6f} {mse.item():10.6f} "
+            f"{nll.item():10.6f} {difference.item():16.6f}"
+        )
+
+
 def main():
     x, y = make_data()
-    train(x, y)
+    w, b = train(x, y)
+    print()
+    compare_nll(x, y, w.item(), b.item())
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ import torch
 from PIL import Image, ImageOps
 from torchvision.transforms import v2
 
+from s10_digit_recognizer.data import get_loaders
+
 
 DEFAULT_PHOTO = Path("assets") / "digits" / "digit_3.jpg"
 to_tensor = v2.Compose([
@@ -26,14 +28,35 @@ def crop_to_ink(img, threshold=0.5):
     return (img * mask)[:, top:bottom + 1, left:right + 1]
 
 
+def fit_to_28(img, box=20):
+    h, w = img.shape[1:]
+    scale = box / max(h, w)
+    new_h = max(1, round(h * scale))
+    new_w = max(1, round(w * scale))
+    resized = v2.Resize([new_h, new_w], antialias=True)(img)
+    left = (28 - new_w) // 2
+    top = (28 - new_h) // 2
+    right = 28 - new_w - left
+    bottom = 28 - new_h - top
+    return v2.Pad([left, top, right, bottom], fill=0)(resized)
+
+
+def preprocess(path, mean, std):
+    img = to_tensor(load_gray_inverted(path))
+    img = crop_to_ink(img)
+    img = fit_to_28(img)
+    return v2.Normalize(mean=[mean], std=[std])(img)
+
+
 def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PHOTO
-    img = to_tensor(load_gray_inverted(path))
-    print(f"shape before crop: {tuple(img.shape)}")
-    for threshold in (0.2, 0.5):
-        cropped = crop_to_ink(img, threshold=threshold)
-        print(f"threshold {threshold:.1f} shape: {tuple(cropped.shape)}")
-    img = crop_to_ink(img, threshold=0.5)
+    *_, mean, std = get_loaders()
+    img = preprocess(path, mean, std)
+    print(f"final shape: {tuple(img.shape)}")
+    print(f"min: {img.min().item():.4f}")
+    print(f"max: {img.max().item():.4f}")
+    print(f"train mean: {mean:.6f}")
+    print(f"train std: {std:.6f}")
 
 
 if __name__ == "__main__":

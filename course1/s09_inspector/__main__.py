@@ -3,6 +3,7 @@ from pathlib import Path
 from s09_inspector.balance import class_distribution, print_distribution
 from s09_inspector.datasets import load_fashion_mnist
 from s09_inspector.grid import save_sample_grid
+from s09_inspector.pixel_stats import pixel_mean_std
 
 
 DATA_ROOT = "data"
@@ -17,6 +18,9 @@ def main():
     print(f"sample grid saved: {path}")
     counts = class_distribution(dataset)
     print_distribution(counts)
+    mean, std = pixel_mean_std(dataset)
+    print(f"pixel mean: {mean:.4f}")
+    print(f"pixel std: {std:.4f}")
 
 
 if __name__ == "__main__":

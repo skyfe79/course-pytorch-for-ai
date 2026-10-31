@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from s09_inspector.balance import class_distribution, print_distribution
 from s09_inspector.datasets import load_fashion_mnist
 from s09_inspector.grid import save_sample_grid
 
@@ -14,6 +15,8 @@ def main():
     Path("outputs").mkdir(exist_ok=True)
     path = save_sample_grid(dataset, PER_CLASS, GRID_PATH)
     print(f"sample grid saved: {path}")
+    counts = class_distribution(dataset)
+    print_distribution(counts)
 
 
 if __name__ == "__main__":

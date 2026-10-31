@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 
+import matplotlib.pyplot as plt
 import torch
 from PIL import Image, ImageOps
 from torchvision.transforms import v2
@@ -58,6 +59,30 @@ def predict(model, tensor):
     return probs.argmax().item(), probs
 
 
+def show_prediction(tensor, pred, probs, path):
+    fig, (ax_img, ax_bar) = plt.subplots(1, 2, figsize=(8, 4))
+    ax_img.imshow(tensor[0], cmap="gray")
+    ax_img.set_title("Model input (28x28)")
+    ax_img.axis("off")
+
+    bars = ax_bar.bar(range(10), probs)
+    bars[pred].set_color("tab:orange")
+    ax_bar.set_xticks(range(10))
+    ax_bar.set_ylim(0, 1)
+    ax_bar.set_xlabel("digit")
+    ax_bar.set_ylabel("probability")
+    ax_bar.set_title(f"Prediction: {pred}")
+    fig.tight_layout()
+
+    out = Path("outputs")
+    out.mkdir(parents=True, exist_ok=True)
+    output_path = out / f"prediction_{path.stem}.png"
+    fig.savefig(output_path)
+    print(f"saved {output_path}")
+    plt.show()
+    plt.close(fig)
+
+
 def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PHOTO
     *_, mean, std = get_loaders()
@@ -69,6 +94,7 @@ def main():
     for digit, prob in enumerate(probs):
         print(f"  {digit}: {prob.item():.4f}")
     print(f"sum of probabilities: {probs.sum().item():.4f}")
+    show_prediction(img, pred, probs, path)
 
 
 if __name__ == "__main__":

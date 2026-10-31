@@ -10,6 +10,20 @@ from s10_digit_recognizer.model import build_model
 EPOCHS = 5
 
 
+def evaluate_accuracy(model, loader, device):
+    model.eval()
+    correct = 0
+    total = 0
+    with torch.no_grad():
+        for x, y in loader:
+            x, y = x.to(device), y.to(device)
+            logits = model(x)
+            correct += (logits.argmax(dim=1) == y).sum().item()
+            total += y.size(0)
+    model.train()
+    return correct / total
+
+
 def main():
     set_seed(0)
     device = get_device()
@@ -35,7 +49,11 @@ def main():
             total += batch_size
 
         train_loss = total_loss / total
-        print(f"Epoch {epoch}/{EPOCHS}: train_loss={train_loss:.4f}")
+        val_acc = evaluate_accuracy(model, val_loader, device)
+        print(
+            f"Epoch {epoch}/{EPOCHS}: train_loss={train_loss:.4f}, "
+            f"val_acc={val_acc:.2%}"
+        )
 
 
 if __name__ == "__main__":

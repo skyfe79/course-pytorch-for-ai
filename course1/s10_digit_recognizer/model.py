@@ -13,6 +13,13 @@ def build_model():
     )
 
 
+def load_checkpoint(path, device="cpu"):
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
+    model = build_model()
+    model.load_state_dict(checkpoint["model"])
+    return model.to(device)
+
+
 def main():
     model = build_model()
     print(model)

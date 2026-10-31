@@ -5,15 +5,16 @@ HIDDEN_WIDTH = 64
 
 
 class MLP(nn.Module):
-    def __init__(self):
+    def __init__(self, width=HIDDEN_WIDTH, depth=2):
         super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(1, HIDDEN_WIDTH),
-            nn.Tanh(),
-            nn.Linear(HIDDEN_WIDTH, HIDDEN_WIDTH),
-            nn.Tanh(),
-            nn.Linear(HIDDEN_WIDTH, 1),
-        )
+        layers = []
+        input_width = 1
+        for _ in range(depth):
+            layers.append(nn.Linear(input_width, width))
+            layers.append(nn.Tanh())
+            input_width = width
+        layers.append(nn.Linear(input_width, 1))
+        self.net = nn.Sequential(*layers)
 
     def forward(self, x):
         return self.net(x)

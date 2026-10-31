@@ -32,10 +32,27 @@ def zero_and_no_grad(x):
     print(f"{x=}, {x.requires_grad=}, {x.is_leaf=}")
 
 
+def detach_to_numpy():
+    x = torch.tensor([1.0, 2.0], requires_grad=True)
+    try:
+        x.numpy()
+    except RuntimeError as e:
+        print(e)
+
+    a = x.detach().cpu().numpy()
+    print(f"{a=}")
+    x_detached = x.detach()
+    print(f"{x_detached.requires_grad=}")
+    a[0] = 10.0
+    print(f"{x=}")
+
+
 def main():
     x = grad_accumulates()
     print()
     zero_and_no_grad(x)
+    print()
+    detach_to_numpy()
 
 
 if __name__ == "__main__":

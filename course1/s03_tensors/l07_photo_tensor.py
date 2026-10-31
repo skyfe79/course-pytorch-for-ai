@@ -50,6 +50,28 @@ def main():
     fig.savefig("outputs/l07_photo_tensor.png")
     plt.show()
 
+    gray = chw.float().mean(dim=0)
+    mask = gray > 100
+    print(f"{mask.shape=}")
+    print(f"{mask.dtype=}")
+    print(f"{mask.sum()=}")
+
+    masked = chw.clone()
+    masked[:, ~mask] = 0
+    print(f"{masked[:, ~mask].max()=}")
+
+    batch = torch.stack([chw, flipped, masked], dim=0)
+    print(f"{batch.shape=}")
+    print(f"{torch.cat([chw, flipped, masked], dim=0).shape=}")
+
+    fig, axes = plt.subplots(1, 3)
+    for i in range(3):
+        axes[i].imshow(batch[i].permute(1, 2, 0))
+        axes[i].set_title(f"batch[{i}]")
+
+    fig.savefig("outputs/l07_photo_batch.png")
+    plt.show()
+
 
 if __name__ == "__main__":
     main()

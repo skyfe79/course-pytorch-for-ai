@@ -11,6 +11,13 @@ def main():
     print(f"{torch.linalg.matrix_norm(A)=}")
     print(f"{torch.linalg.matrix_norm(A, ord=2)=}")
 
+    S = torch.tensor([[2., 1.], [1., 2.]], dtype=torch.float64)
+    L, V = torch.linalg.eigh(S)
+    print(f"{L=}")
+    print(f"{V=}")
+    print(f"{V[:, 0]=}")
+    print(f"{torch.allclose(S @ V, V * L)=}")
+
 
 if __name__ == "__main__":
     main()

@@ -12,6 +12,11 @@ def make_curved_data():
     return X, labels
 
 
+def add_features(X):
+    x, y = X[:, 0], X[:, 1]
+    return torch.stack([x, y, x**2, x * y], dim=1)
+
+
 def sigmoid(z):
     return 1 / (1 + torch.exp(-z))
 
@@ -84,7 +89,16 @@ def main():
     print(f"class 1 ratio: {labels.mean().item():.3f}")
     print(f"X.shape: {X.shape}")
     print("linear model on (x, y)")
-    train(X, labels)
+    _, _, linear_accuracy = train(X, labels)
+    print()
+    features = add_features(X)
+    print(f"features.shape: {features.shape}")
+    print("linear model on (x, y, x^2, xy)")
+    _, _, feature_accuracy = train(features, labels)
+    print(
+        f"accuracy  (x, y): {linear_accuracy:.3f}  ->  "
+        f"(x, y, x^2, xy): {feature_accuracy:.3f}"
+    )
     plot_data(X, labels)
 
 

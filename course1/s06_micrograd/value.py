@@ -1,3 +1,6 @@
+import math
+
+
 class Value:
     def __init__(self, data, _children=(), _op=""):
         self.data = float(data)
@@ -37,6 +40,36 @@ class Value:
     def __rmul__(self, other):
         return self * other
 
+    def __pow__(self, n):
+        assert isinstance(n, (int, float))
+        out = Value(self.data ** n, (self,), f"**{n}")
+
+        def _backward():
+            self.grad += n * self.data ** (n - 1) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def tanh(self):
+        t = math.tanh(self.data)
+        out = Value(t, (self,), "tanh")
+
+        def _backward():
+            self.grad += (1 - t ** 2) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def exp(self):
+        e = math.exp(self.data)
+        out = Value(e, (self,), "exp")
+
+        def _backward():
+            self.grad += e * out.grad
+
+        out._backward = _backward
+        return out
+
 
 def main():
     print(Value(2.0))
@@ -48,6 +81,11 @@ def main():
     c.grad = 1.0
     c._backward()
     print(f"{a.grad=} {b.grad=}")
+    x = Value(2.0)
+    y = x ** 3
+    y.grad = 1.0
+    y._backward()
+    print(f"{x.grad=}")
 
 
 if __name__ == "__main__":

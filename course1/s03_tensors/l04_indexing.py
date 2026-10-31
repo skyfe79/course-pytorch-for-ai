@@ -1,5 +1,7 @@
 import torch
 
+from common.seed import set_seed
+
 
 def main():
     x = torch.arange(12).reshape(3, 4)
@@ -40,6 +42,26 @@ def main():
 
     print(f"{x[0:2].data_ptr() == x.data_ptr()=}")
     print(f"{x[idx].data_ptr() == x.data_ptr()=}")
+
+    set_seed(0)
+    x = torch.randn(2, 5)
+    print(f"{x=}")
+
+    mask = x > 0
+    print(f"{mask=}")
+    print(f"{mask.dtype=}")
+    print(f"{mask.shape=}")
+
+    print(f"{x[mask]=}")
+    print(f"{x[mask].shape=}")
+    print(f"{mask.sum()=}")
+
+    middle_mask = (x > -0.5) & (x < 0.5)
+    print(f"{middle_mask=}")
+    print(f"{x[middle_mask]=}")
+
+    x[mask] = 0.0
+    print(f"{x=}")
 
 
 if __name__ == "__main__":

@@ -63,6 +63,21 @@ def main():
     x[mask] = 0.0
     print(f"{x=}")
 
+    x = torch.tensor([[-1.5, 2.0, 0.0], [3.0, -0.5, 1.0]])
+    print(f"{x=}")
+
+    y = torch.where(x > 0, x, torch.zeros_like(x))
+    print(f"{y=}")
+
+    mask = x > 0
+    rows, cols = torch.where(mask)
+    print(f"{rows=}")
+    print(f"{cols=}")
+
+    print(f"{x[rows, cols]=}")
+    print(f"{x[mask]=}")
+    print(f"{torch.equal(x[rows, cols], x[mask])=}")
+
 
 if __name__ == "__main__":
     main()

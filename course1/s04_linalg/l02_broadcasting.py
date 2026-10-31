@@ -20,6 +20,17 @@ def main():
     print(f"{torch.equal(m + col.reshape(3, 1), m + col[:, None])=}")
     print(f"{row.expand(3, 4).stride()=}")
 
+    y = torch.tensor([1., 2., 3.])
+    pred = torch.tensor([[1.], [2.], [3.]])
+    diff = pred - y
+    print(f"{diff.shape=}")
+    print(f"{diff=}")
+    print(f"{(diff ** 2).mean()=}")
+
+    y2 = y.reshape(-1, 1)
+    assert pred.shape == y2.shape
+    print(f"{((pred - y2) ** 2).mean()=}")
+
 
 if __name__ == "__main__":
     main()

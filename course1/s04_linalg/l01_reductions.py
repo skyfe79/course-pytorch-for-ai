@@ -28,6 +28,19 @@ def main():
 
     print(f"{scores.argmax(dim=1)=}")
 
+    labels = torch.tensor([0, 2, 1, 2, 2, 0, 1, 2])
+    preds = torch.tensor([0, 2, 2, 2, 1, 0, 1, 1])
+    print(f"{torch.bincount(labels, minlength=3)=}")
+    print(f"{torch.bincount(preds, minlength=3)=}")
+
+    few = torch.tensor([0, 1, 1, 0])
+    print(f"{torch.bincount(few)=}")
+    print(f"{torch.bincount(few, minlength=3)=}")
+
+    print(f"{preds == labels=}")
+    acc = (preds == labels).float().mean()
+    print(f"{acc=}")
+
 
 if __name__ == "__main__":
     main()

@@ -29,8 +29,11 @@ def main():
     Path("outputs").mkdir(exist_ok=True)
     path = save_sample_grid(dataset, PER_CLASS, grid_path)
     print(f"sample grid saved: {path}")
-    counts = class_distribution(dataset)
-    print_distribution(counts)
+    if getattr(dataset, "has_labels", True):
+        counts = class_distribution(dataset)
+        print_distribution(counts)
+    else:
+        print(f"class distribution skipped: {args.folder} has no class folders")
     mean, std = pixel_mean_std(dataset)
     print(f"pixel mean: {mean:.4f}")
     print(f"pixel std: {std:.4f}")

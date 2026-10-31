@@ -15,7 +15,12 @@ class FolderDataset(Dataset):
         self.root = Path(root).resolve()
         self.transform = transform
         folders = sorted(path for path in self.root.iterdir() if path.is_dir())
-        self.classes = [folder.name for folder in folders]
+        self.has_labels = bool(folders)
+        if self.has_labels:
+            self.classes = [folder.name for folder in folders]
+        else:
+            self.classes = [self.root.name]
+            folders = [self.root]
         self.samples = [
             (path, label)
             for label, folder in enumerate(folders)

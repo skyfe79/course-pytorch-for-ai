@@ -32,10 +32,26 @@ def compare_derivatives():
     return auto, hand, fd
 
 
+def check_close(auto, hand, fd):
+    print(f"{(auto == fd)=}")
+    print(f"{torch.allclose(auto, hand)=}")
+    torch.testing.assert_close(auto, hand)
+    print("assert_close(auto, hand) passed")
+    torch.testing.assert_close(auto, fd, rtol=1e-5, atol=1e-8)
+    print("assert_close(auto, fd) passed")
+
+    try:
+        torch.testing.assert_close(auto, hand + 1e-3)
+    except AssertionError as e:
+        print(e)
+
+
 def main():
     backward_fills_grad()
     print()
-    compare_derivatives()
+    auto, hand, fd = compare_derivatives()
+    print()
+    check_close(auto, hand, fd)
 
 
 if __name__ == "__main__":

@@ -20,10 +20,21 @@ def compare_with_linear(x):
     print(f"{after_copy=}")
 
 
+def explore_sequential(x):
+    net = nn.Sequential(nn.Linear(2, 4), nn.Linear(4, 1))
+    print(net)
+    print(f"{net[0].weight.shape=}")
+    h = net[:1](x)
+    print(f"{type(net[:1]).__name__=}")
+    print(f"{h.shape=}")
+    print(f"{net(x).shape=}")
+
+
 def main():
     set_seed(0)
     x = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]])
     compare_with_linear(x)
+    explore_sequential(x)
 
 
 if __name__ == "__main__":

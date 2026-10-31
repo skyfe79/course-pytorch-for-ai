@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import torch
 
 from common.seed import set_seed
@@ -34,9 +37,31 @@ def train(x, y, lr, num_epochs, log_every=10):
 
 def main():
     x, y = make_data()
-    losses = train(x, y, lr=0.1, num_epochs=100)
+    lr = 0.1
+    large_lr = 0.95
+
+    print(f"lr = {lr}")
+    losses = train(x, y, lr=lr, num_epochs=100)
     print(f"first loss: {losses[0]:.6f}")
     print(f"last loss: {losses[-1]:.6f}")
+
+    print(f"lr = {large_lr}")
+    large_losses = train(x, y, lr=large_lr, num_epochs=100)
+    print(f"first loss: {large_losses[0]:.6f}")
+    print(f"last loss: {large_losses[-1]:.6f}")
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, history, rate in zip(axes, (losses, large_losses), (lr, large_lr)):
+        ax.plot(range(len(history)), history)
+        ax.set_title(f"lr = {rate}")
+        ax.set_xlabel("epoch")
+        ax.set_ylabel("loss")
+    fig.tight_layout()
+
+    Path("outputs").mkdir(exist_ok=True)
+    fig.savefig("outputs/l02_loss_curve.png")
+    print("saved outputs/l02_loss_curve.png")
+    plt.show()
 
 
 if __name__ == "__main__":

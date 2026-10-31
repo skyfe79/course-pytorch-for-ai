@@ -68,6 +68,31 @@ def check_initial_loss(model, images, labels):
     return loss
 
 
+def overfit_one_batch(model, images, labels, steps, lr):
+    x, y = images[:16], labels[:16]
+    model.train()
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+
+    for step in range(steps):
+        optimizer.zero_grad()
+        loss = criterion(model(x), y)
+        if step % 20 == 0:
+            print(f"Overfit step {step:3d}: loss={loss.item():.6f}")
+        loss.backward()
+        optimizer.step()
+
+    with torch.no_grad():
+        final_loss = criterion(model(x), y).item()
+    print(f"Overfit step {steps:3d}: loss={final_loss:.6f}")
+    threshold = 0.01
+    if final_loss < threshold:
+        print(f"One-batch overfit passed: loss < {threshold:.2f}.")
+    else:
+        print(f"One-batch overfit failed: loss >= {threshold:.2f}.")
+    return final_loss
+
+
 def main():
     transform = v2.Compose(
         [
@@ -94,6 +119,7 @@ def main():
         print(f"Deliberate shape failure caught: {error}")
 
     check_initial_loss(model, images, labels)
+    overfit_one_batch(model, images, labels, steps=100, lr=1e-2)
 
 
 if __name__ == "__main__":

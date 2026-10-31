@@ -70,6 +70,24 @@ class Value:
         out._backward = _backward
         return out
 
+    def backward(self):
+        topo = []
+        visited = set()
+
+        def build_topo(v):
+            if v not in visited:
+                visited.add(v)
+                for parent in v._prev:
+                    build_topo(parent)
+                topo.append(v)
+
+        build_topo(self)
+        for node in topo:
+            node.grad = 0.0
+        self.grad = 1.0
+        for node in reversed(topo):
+            node._backward()
+
 
 def main():
     print(Value(2.0))
@@ -86,6 +104,10 @@ def main():
     y.grad = 1.0
     y._backward()
     print(f"{x.grad=}")
+    a, b, c = Value(2.0), Value(3.0), Value(4.0)
+    L = a * b + c
+    L.backward()
+    print(f"{a.grad=} {b.grad=} {c.grad=}")
 
 
 if __name__ == "__main__":

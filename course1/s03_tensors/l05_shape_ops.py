@@ -1,5 +1,7 @@
 import torch
 
+from common.seed import set_seed
+
 
 def main():
     x = torch.arange(12)
@@ -34,6 +36,26 @@ def main():
 
     e = a.reshape(12)
     print(f"{e.data_ptr() == a.data_ptr()=}")
+
+    set_seed(0)
+    x = torch.randn(2, 3, 4)
+
+    p = x.permute(2, 0, 1)
+    print(f"{p.shape=}")
+    print(f"{p.is_contiguous()=}")
+
+    print(f"{x.unsqueeze(0).shape=}")
+    print(f"{x.unsqueeze(-1).shape=}")
+
+    y = torch.zeros(1, 3, 1)
+    print(f"{y.squeeze().shape=}")
+    print(f"{y.squeeze(0).shape=}")
+
+    z = torch.zeros(1, 1, 4)
+    print(f"{z.squeeze().shape=}")
+    print(f"{z.squeeze(1).shape=}")
+
+    print(f"{x.flatten(start_dim=1).shape=}")
 
 
 if __name__ == "__main__":

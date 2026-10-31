@@ -1,5 +1,7 @@
 import torch
 
+from common.seed import set_seed
+
 
 def main():
     v = torch.tensor([3., 4.])
@@ -17,6 +19,16 @@ def main():
     print(f"{V=}")
     print(f"{V[:, 0]=}")
     print(f"{torch.allclose(S @ V, V * L)=}")
+
+    set_seed(0)
+    A = torch.randn(5, 3, dtype=torch.float64)
+    U, S, Vh = torch.linalg.svd(A, full_matrices=False)
+    print(f"{U.shape=}")
+    print(f"{S.shape=}")
+    print(f"{Vh.shape=}")
+    print(f"{S=}")
+    recon = U @ torch.diag(S) @ Vh
+    print(f"{(A - recon).abs().max()=}")
 
 
 if __name__ == "__main__":

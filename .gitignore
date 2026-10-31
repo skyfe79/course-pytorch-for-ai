@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course series: downloaded datasets and training outputs.
+# Each courseN/ keeps its own .gitignore as well, because only courseN/ is exported.
+**/data/*
+!**/data/*.py
+**/checkpoints/
+**/runs/
+.DS_Store

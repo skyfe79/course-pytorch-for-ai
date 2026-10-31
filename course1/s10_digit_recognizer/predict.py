@@ -6,8 +6,10 @@ from PIL import Image, ImageOps
 from torchvision.transforms import v2
 
 from s10_digit_recognizer.data import get_loaders
+from s10_digit_recognizer.model import load_checkpoint
 
 
+CHECKPOINT_PATH = Path("checkpoints") / "best.pt"
 DEFAULT_PHOTO = Path("assets") / "digits" / "digit_3.jpg"
 to_tensor = v2.Compose([
     v2.ToImage(),
@@ -48,15 +50,25 @@ def preprocess(path, mean, std):
     return v2.Normalize(mean=[mean], std=[std])(img)
 
 
+def predict(model, tensor):
+    model.eval()
+    with torch.no_grad():
+        logits = model(tensor.unsqueeze(0))
+    probs = torch.softmax(logits, dim=1)[0]
+    return probs.argmax().item(), probs
+
+
 def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PHOTO
     *_, mean, std = get_loaders()
     img = preprocess(path, mean, std)
-    print(f"final shape: {tuple(img.shape)}")
-    print(f"min: {img.min().item():.4f}")
-    print(f"max: {img.max().item():.4f}")
-    print(f"train mean: {mean:.6f}")
-    print(f"train std: {std:.6f}")
+    model = load_checkpoint(CHECKPOINT_PATH)
+    print(f"input batch shape: {tuple(img.unsqueeze(0).shape)}")
+    pred, probs = predict(model, img)
+    print(f"predicted digit: {pred}")
+    for digit, prob in enumerate(probs):
+        print(f"  {digit}: {prob.item():.4f}")
+    print(f"sum of probabilities: {probs.sum().item():.4f}")
 
 
 if __name__ == "__main__":

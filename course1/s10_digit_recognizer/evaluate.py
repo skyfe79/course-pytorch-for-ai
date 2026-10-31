@@ -9,6 +9,12 @@ from s10_digit_recognizer.model import build_model
 CHECKPOINT_PATH = Path("checkpoints") / "best.pt"
 
 
+def confusion_matrix(preds, targets, num_classes=10):
+    index = targets * num_classes + preds
+    counts = torch.bincount(index, minlength=num_classes * num_classes)
+    return counts.reshape(num_classes, num_classes)
+
+
 def main():
     _, _, test_loader, _, _ = get_loaders()
     model = build_model()
@@ -34,6 +40,13 @@ def main():
     targets = torch.cat(labels)
     accuracy = (preds == targets).float().mean().item()
     print(f"Test accuracy: {accuracy:.2%} ({targets.numel()} images)")
+
+    cm = confusion_matrix(preds, targets)
+    assert torch.equal(
+        cm.sum(dim=1), torch.bincount(targets, minlength=10)
+    ), "Confusion matrix row sums must match per-digit test image counts."
+    print("Row sums match the per-digit test image counts.")
+    print(cm)
 
 
 if __name__ == "__main__":

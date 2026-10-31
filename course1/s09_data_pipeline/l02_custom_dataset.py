@@ -1,5 +1,5 @@
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 
 from common.seed import set_seed
 
@@ -45,6 +45,24 @@ def demo_length_check():
         print(f"Length check: {error}")
 
 
+def demo_loader(dataset):
+    loader = DataLoader(
+        dataset,
+        batch_size=4,
+        shuffle=True,
+        generator=torch.Generator().manual_seed(0),
+    )
+    print(
+        f"len(dataset)={len(dataset)} samples, "
+        f"len(loader)={len(loader)} batches"
+    )
+    for batch_index, (xb, yb) in enumerate(loader):
+        print(
+            f"batch {batch_index}: xb.shape={tuple(xb.shape)}, "
+            f"yb.shape={tuple(yb.shape)}, labels={yb.tolist()}"
+        )
+
+
 def main():
     set_seed(0)
     x, y = make_data()
@@ -52,6 +70,8 @@ def main():
     demo_indexing(dataset)
     print()
     demo_length_check()
+    print()
+    demo_loader(dataset)
 
 
 if __name__ == "__main__":

@@ -57,6 +57,27 @@ def main():
 
     print(f"{x.flatten(start_dim=1).shape=}")
 
+    a = torch.zeros(2, 3)
+    b = torch.ones(2, 3)
+
+    print(f"{torch.cat([a, b], dim=0).shape=}")
+    print(f"{torch.cat([a, b], dim=1).shape=}")
+    print(f"{torch.stack([a, b], dim=0).shape=}")
+    print(f"{torch.stack([a, b], dim=0)=}")
+
+    c = torch.zeros(2, 4)
+    try:
+        print(f"{torch.cat([a, c], dim=0)=}")
+    except RuntimeError as error:
+        print(f"{error}")
+
+    try:
+        print(f"{torch.stack([a, c])=}")
+    except RuntimeError as error:
+        print(f"{error}")
+
+    print(f"{torch.cat([a, b], dim=0).data_ptr() == a.data_ptr()=}")
+
 
 if __name__ == "__main__":
     main()

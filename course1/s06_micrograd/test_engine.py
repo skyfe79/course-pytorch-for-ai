@@ -15,9 +15,28 @@ def test_mul_same_node():
     assert x.grad == 6.0, f"x.grad={x.grad}"
 
 
+def test_shared_middle():
+    x = Value(2.0)
+    a = x * 3
+    y = a * a + a
+    y.backward()
+    assert x.grad == 39.0, f"x.grad={x.grad}"
+
+
+def test_repeated_backward():
+    x = Value(2.0)
+    a = x * 3
+    y = a * a + a
+    y.backward()
+    y.backward()
+    assert x.grad == 39.0, f"x.grad={x.grad}"
+
+
 TESTS = [
     test_add_same_node,
     test_mul_same_node,
+    test_shared_middle,
+    test_repeated_backward,
 ]
 
 

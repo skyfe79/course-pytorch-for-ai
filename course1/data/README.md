@@ -22,6 +22,7 @@ MNIST 받은 곳은 폴더 목록을 열 수 없습니다. 예를 들어
 MNIST의 원래 페이지(`yann.lecun.com/exdb/mnist/`)는 지금 빈 폴더만 남아 있어서 위 표에는 2023년 12월의 웹 아카이브
 사본을 걸었습니다. MNIST는 NIST의 원본 데이터를 가공해 만든 데이터셋이고, 저작권은 Yann LeCun과 Corinna Cortes에게
 있습니다. 라이선스 표기는 [Keras의 MNIST 문서](https://keras.io/api/datasets/mnist/)를 따랐습니다.
+GitHub에는 CVDF가 운영하는 미러 [cvdfoundation/mnist](https://github.com/cvdfoundation/mnist)가 있어 같은 파일을 받을 수 있습니다.
 Fashion-MNIST를 인용할 때는 다음 논문을 씁니다.
 
 > Han Xiao, Kashif Rasul, Roland Vollgraf. *Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms.* arXiv:1708.07747, 2017.

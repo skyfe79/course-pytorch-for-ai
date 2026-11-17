@@ -33,6 +33,8 @@ python scripts/sync_shared.py check
 
 ## Datasets
 
-Nothing under `data/` is committed. Course 3 downloads Tiny Shakespeare
+Course 1 commits its datasets (`course1/data/`, MNIST and Fashion-MNIST, sources in
+`course1/data/README.md`) along with its training outputs (`course1/outputs/`, `course1/checkpoints/`),
+so learners can run every episode without downloading anything. Course 3 downloads Tiny Shakespeare
 (https://github.com/karpathy/char-rnn, `data/tinyshakespeare/input.txt`) and NSMC
 (https://github.com/e9t/nsmc) with its own `data/download.py`.

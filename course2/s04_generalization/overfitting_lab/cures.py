@@ -25,8 +25,12 @@ LR = 0.01
 N_MORE = 200
 WEIGHT_DECAY = 1.0
 DROPOUT = 0.5
+PATIENCE = 50
+N_VAL = 20
+VAL_SEED = 3
 OUT_DIR = Path("outputs") / "overfitting_lab"
 INIT_PATH = OUT_DIR / "init_state.pt"
+CURES = ["more_data", "weight_decay", "dropout", "early_stop"]
 
 
 def initial_state():
@@ -41,7 +45,7 @@ def initial_state():
 
 
 def run(cure=None):
-    if cure not in (None, "more_data", "copies", "weight_decay", "dropout"):
+    if cure not in (None, "copies", *CURES):
         raise ValueError(f"Unknown cure: {cure}")
 
     set_seed(SEED)
@@ -61,6 +65,9 @@ def run(cure=None):
         repeats = N_MORE // len(x)
         x = x.repeat(repeats, 1)
         y = y.repeat(repeats, 1)
+    elif cure == "early_stop":
+        x_val, y_val = fresh_samples(N_VAL, seed=VAL_SEED)
+        patience = PATIENCE
 
     train_loader = DataLoader(TensorDataset(x, y), batch_size=len(x))
     val_loader = DataLoader(
@@ -96,7 +103,7 @@ def run(cure=None):
 
 def main():
     results = {}
-    for cure in [None, "more_data", "copies", "weight_decay", "dropout"]:
+    for cure in [None, "copies", *CURES]:
         _, result = run(cure)
         name = result["cure"]
         results[name] = {
@@ -113,6 +120,17 @@ def main():
     )
     matches = abs(results["baseline"]["test_err"] - baseline["test_err"]) < 1e-6
     print(f"matches baseline.json: {matches}")
+
+    print("\ntest MSE")
+    for name in ["baseline", *CURES]:
+        print(f"{name:<12} {results[name]['test_err']:.4f}")
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    result_path = OUT_DIR / "cures.json"
+    result_path.write_text(
+        json.dumps(results, indent=2), encoding="utf-8"
+    )
+    print(result_path)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import torch
+import torch.nn.functional as F
 from tqdm import tqdm
 
 from common.run_log import append_log
@@ -54,3 +55,11 @@ def fit(
         history.append(row)
     return history
 
+
+def classification_step(model, batch, device):
+    images, labels = batch
+    images, labels = images.to(device), labels.to(device)
+    logits = model(images)
+    loss = F.cross_entropy(logits, labels)
+    acc = (logits.argmax(dim=1) == labels).float().mean().item()
+    return loss, {"acc": acc}

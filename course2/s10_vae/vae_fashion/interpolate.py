@@ -7,6 +7,9 @@ from s10_vae.vae_fashion.config import CHECKPOINT_PATH
 from s10_vae.vae_fashion.samples import load_model
 
 
+STEPS = 10
+
+
 def load_test_set():
     transform = v2.Compose([
         v2.ToImage(),
@@ -31,6 +34,16 @@ def encode_means(model, images):
     return mu
 
 
+def interpolate_latents(mu_a, mu_b, steps):
+    t = torch.linspace(0, 1, steps, device=mu_a.device).unsqueeze(1)
+    return (1 - t) * mu_a + t * mu_b
+
+
+def decode_images(model, z):
+    with torch.inference_mode():
+        return torch.sigmoid(model.decode(z))
+
+
 def main():
     device = get_device()
     model = load_model(CHECKPOINT_PATH, device)
@@ -43,6 +56,12 @@ def main():
     images = torch.stack([image_a, image_b]).to(device)
     means = encode_means(model, images)
     print(f"mu shape: {tuple(means.shape)}")
+    z = interpolate_latents(means[0], means[1], STEPS)
+    print(f"z shape: {tuple(z.shape)}")
+    print(f"first point equals mu_a: {torch.equal(z[0], means[0])}")
+    print(f"last point equals mu_b: {torch.equal(z[-1], means[1])}")
+    decoded = decode_images(model, z)
+    print(f"images shape: {tuple(decoded.shape)}")
 
 
 if __name__ == "__main__":

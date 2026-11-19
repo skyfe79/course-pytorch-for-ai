@@ -1,4 +1,5 @@
 import argparse
+import json
 from pathlib import Path
 
 import torch
@@ -41,34 +42,92 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument(
-        "--checkpoint",
+        "--checkpoints",
+        nargs="+",
+        default=["baseline", "unfreeze_layer4"],
+    )
+    parser.add_argument(
+        "--output",
         type=Path,
-        default=Path("checkpoints/photo_classifier/baseline.pt"),
+        default=Path("outputs/photo_classifier/compare.json"),
     )
     args = parser.parse_args()
     if not args.root.is_dir():
         print(f"Put photos in {args.root}/<class>/<session>_<n>.jpg")
         return
-    if not args.checkpoint.is_file():
-        print(
-            "Train first: uv run python -m s08_transfer.photo_classifier.train"
-        )
+    checkpoint_dir = Path("checkpoints") / "photo_classifier"
+    missing = [
+        name for name in args.checkpoints
+        if not (checkpoint_dir / f"{name}.pt").is_file()
+    ]
+    for name in missing:
+        command = "uv run python -m s08_transfer.photo_classifier.train"
+        if name.startswith("unfreeze_"):
+            command += f" --unfreeze {name.removeprefix('unfreeze_')}"
+        print(f"Train first: {command}")
+    if missing:
         return
 
     device = get_device()
     classes, train, val, test = build_datasets(args.root, args.seed)
-    _, _, loader = make_loaders(train, val, test, args.batch_size)
-    model = build_model(len(classes)).to(device)
-    model.load_state_dict(
-        torch.load(args.checkpoint, map_location=device, weights_only=True)
+    _, val_loader, test_loader = make_loaders(
+        train, val, test, args.batch_size,
     )
-    accuracy, per_class = evaluate(model, loader, len(classes), device)
-    correct = sum(c for c, _ in per_class)
-    total = sum(t for _, t in per_class)
-    print(f"test accuracy: {accuracy:.4f} ({correct}/{total})")
-    for name, (c, t) in zip(classes, per_class):
-        acc = c / max(t, 1)
-        print(f"{name}: {acc:.4f} ({c}/{t})")
+    name_width = max(16, max(len(name) for name in args.checkpoints))
+    print(
+        f"{'checkpoint':<{name_width}} {'val acc':>8} "
+        f"{'test acc (correct/total)':>24}  per-class test acc"
+    )
+    results = {}
+    for name in args.checkpoints:
+        model = build_model(len(classes)).to(device)
+        model.load_state_dict(torch.load(
+            checkpoint_dir / f"{name}.pt",
+            map_location=device,
+            weights_only=True,
+        ))
+        val_accuracy, _ = evaluate(model, val_loader, len(classes), device)
+        test_accuracy, counts = evaluate(
+            model, test_loader, len(classes), device,
+        )
+        correct = sum(c for c, _ in counts)
+        total = sum(t for _, t in counts)
+        per_class = {
+            class_name: {
+                "correct": c,
+                "total": t,
+                "accuracy": c / max(t, 1),
+            }
+            for class_name, (c, t) in zip(classes, counts)
+        }
+        results[name] = {
+            "val_accuracy": val_accuracy,
+            "test_accuracy": test_accuracy,
+            "test_correct": correct,
+            "test_total": total,
+            "per_class": per_class,
+        }
+        test_summary = f"{test_accuracy:.4f} ({correct}/{total})"
+        class_summary = ", ".join(
+            f"{class_name}: {values['accuracy']:.4f} "
+            f"({values['correct']}/{values['total']})"
+            for class_name, values in per_class.items()
+        )
+        print(
+            f"{name:<{name_width}} {val_accuracy:>8.4f} "
+            f"{test_summary:>24}  {class_summary}"
+        )
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(
+            {"seed": args.seed, "checkpoints": results},
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n",
+        encoding="utf-8",
+    )
+    print(f"saved comparison: {args.output}")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from torch import nn
 from s10_vae.vae_fashion.config import (
     IMAGE_CHANNELS,
     LATENT_DIM,
+    logits_shape,
     mu_shape,
 )
 
@@ -41,8 +42,40 @@ def check_encoder():
         assert logvar.shape == mu_shape(4)
 
 
+class Decoder(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.fc = nn.Linear(LATENT_DIM, 64 * 7 * 7)
+        self.deconv1 = nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1)
+        self.deconv2 = nn.ConvTranspose2d(
+            32, IMAGE_CHANNELS, 4, stride=2, padding=1
+        )
+
+    def forward(self, z):
+        h = torch.relu(self.fc(z)).view(-1, 64, 7, 7)
+        h = torch.relu(self.deconv1(h))
+        return self.deconv2(h)
+
+
+def check_decoder():
+    decoder = Decoder()
+    z = torch.zeros(4, LATENT_DIM)
+    with torch.inference_mode():
+        h = torch.relu(decoder.fc(z))
+        print(f"fc {tuple(h.shape)}")
+        h = h.view(-1, 64, 7, 7)
+        print(f"view {tuple(h.shape)}")
+        h = torch.relu(decoder.deconv1(h))
+        print(f"deconv1 {tuple(h.shape)}")
+        logits = decoder(z)
+        print(f"logits {tuple(logits.shape)}")
+        assert logits.shape == logits_shape(4)
+
+
 def main():
     check_encoder()
+    print()
+    check_decoder()
 
 
 if __name__ == "__main__":

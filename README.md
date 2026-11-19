@@ -35,6 +35,8 @@ python scripts/sync_shared.py check
 
 Course 1 commits its datasets (`course1/data/`, MNIST and Fashion-MNIST, sources in
 `course1/data/README.md`) along with its training outputs (`course1/outputs/`, `course1/checkpoints/`),
-so learners can run every episode without downloading anything. Course 3 downloads Tiny Shakespeare
+so learners on `main` can run everything without downloading. The episode tags were cut before
+these files were committed, so checking out a tag removes them; `course1/README.md` shows how to restore
+`data/` from `main` with `git restore --source=main --worktree -- data`. Course 3 downloads Tiny Shakespeare
 (https://github.com/karpathy/char-rnn, `data/tinyshakespeare/input.txt`) and NSMC
 (https://github.com/e9t/nsmc) with its own `data/download.py`.

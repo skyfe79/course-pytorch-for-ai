@@ -1,19 +1,25 @@
 import argparse
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import torch
+from torch.utils.data import DataLoader
 
 from common.device import get_device
+from common.plotting import save_figure
 from common.seed import set_seed
 from common.train_loop import fit
 from s10_vae.vae_fashion.config import (
+    BATCH_SIZE,
     BETA,
     MAX_GRAD_NORM,
     QUICK_EPOCHS,
     SEED,
 )
+from s10_vae.vae_fashion.interpolate import load_test_set
 from s10_vae.vae_fashion.loss import make_vae_step_fn
 from s10_vae.vae_fashion.model import VAE
+from s10_vae.vae_fashion.samples import OUTPUT_DIR
 from s10_vae.vae_fashion.train import (
     build_loaders,
     build_optimizer,
@@ -53,6 +59,32 @@ def train_latent2d(quick, device):
     return model, history
 
 
+def collect_means(model, loader, device):
+    model.eval()
+    mus = []
+    labels = []
+    with torch.inference_mode():
+        for images, batch_labels in loader:
+            mu, logvar = model.encode(images.to(device))
+            mus.append(mu.cpu())
+            labels.append(batch_labels.cpu())
+    return torch.cat(mus), torch.cat(labels)
+
+
+def plot_class_scatter(mu, labels, class_names, path):
+    fig, ax = plt.subplots(figsize=(8, 6))
+    for class_index, class_name in enumerate(class_names):
+        points = mu[labels == class_index]
+        ax.scatter(
+            points[:, 0], points[:, 1], s=4, alpha=0.4, label=class_name
+        )
+    ax.set_xlabel("z1")
+    ax.set_ylabel("z2")
+    ax.legend(markerscale=3, loc="upper left", bbox_to_anchor=(1.02, 1))
+    fig.tight_layout()
+    return save_figure(fig, path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true")
@@ -75,6 +107,20 @@ def main():
         f"val_kl: {best_row['val_kl']:.4f}"
     )
     print(f"saved checkpoint: {CHECKPOINT_2D_PATH}")
+    test_set = load_test_set()
+    test_loader = DataLoader(test_set, batch_size=BATCH_SIZE)
+    mu, labels = collect_means(model, test_loader, device)
+    print(f"mu shape: {tuple(mu.shape)}")
+    print(f"labels shape: {tuple(labels.shape)}")
+    for axis in range(LATENT_DIM_2D):
+        print(
+            f"z{axis + 1} range: {mu[:, axis].min().item():.2f} .. "
+            f"{mu[:, axis].max().item():.2f}"
+        )
+    scatter_path = plot_class_scatter(
+        mu, labels, test_set.classes, OUTPUT_DIR / "latent2d_scatter.png"
+    )
+    print(f"saved scatter: {scatter_path}")
 
 
 if __name__ == "__main__":

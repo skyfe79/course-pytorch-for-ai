@@ -11,13 +11,13 @@ from s10_vae.vae_fashion.config import (
 
 
 class Encoder(nn.Module):
-    def __init__(self):
+    def __init__(self, latent_dim=LATENT_DIM):
         super().__init__()
         self.conv1 = nn.Conv2d(IMAGE_CHANNELS, 32, 4, stride=2, padding=1)
         self.conv2 = nn.Conv2d(32, 64, 4, stride=2, padding=1)
         self.flatten = nn.Flatten()
-        self.fc_mu = nn.Linear(64 * 7 * 7, LATENT_DIM)
-        self.fc_logvar = nn.Linear(64 * 7 * 7, LATENT_DIM)
+        self.fc_mu = nn.Linear(64 * 7 * 7, latent_dim)
+        self.fc_logvar = nn.Linear(64 * 7 * 7, latent_dim)
 
     def forward(self, x):
         h = torch.relu(self.conv1(x))
@@ -44,9 +44,9 @@ def check_encoder():
 
 
 class Decoder(nn.Module):
-    def __init__(self):
+    def __init__(self, latent_dim=LATENT_DIM):
         super().__init__()
-        self.fc = nn.Linear(LATENT_DIM, 64 * 7 * 7)
+        self.fc = nn.Linear(latent_dim, 64 * 7 * 7)
         self.deconv1 = nn.ConvTranspose2d(64, 32, 4, stride=2, padding=1)
         self.deconv2 = nn.ConvTranspose2d(
             32, IMAGE_CHANNELS, 4, stride=2, padding=1
@@ -74,10 +74,10 @@ def check_decoder():
 
 
 class VAE(nn.Module):
-    def __init__(self):
+    def __init__(self, latent_dim=LATENT_DIM):
         super().__init__()
-        self.encoder = Encoder()
-        self.decoder = Decoder()
+        self.encoder = Encoder(latent_dim)
+        self.decoder = Decoder(latent_dim)
 
     def encode(self, x):
         return self.encoder(x)

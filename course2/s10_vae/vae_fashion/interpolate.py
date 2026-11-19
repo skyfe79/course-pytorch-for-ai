@@ -4,10 +4,11 @@ from torchvision.transforms import v2
 
 from common.device import get_device
 from s10_vae.vae_fashion.config import CHECKPOINT_PATH
-from s10_vae.vae_fashion.samples import load_model
+from s10_vae.vae_fashion.samples import OUTPUT_DIR, load_model, save_grid
 
 
 STEPS = 10
+CLASS_PAIRS = [("Shirt", "Sneaker"), ("T-shirt/top", "Trouser")]
 
 
 def load_test_set():
@@ -44,24 +45,33 @@ def decode_images(model, z):
         return torch.sigmoid(model.decode(z))
 
 
+def save_interpolation_row(originals, decoded, path):
+    row = torch.cat([originals[:1], decoded, originals[1:2]], dim=0)
+    return save_grid([row], path)
+
+
 def main():
     device = get_device()
     model = load_model(CHECKPOINT_PATH, device)
     test_set = load_test_set()
-    name_a, name_b = "Shirt", "Sneaker"
-    image_a, index_a = pick_by_class(test_set, name_a)
-    image_b, index_b = pick_by_class(test_set, name_b)
-    print(f"picked {name_a}: index {index_a}")
-    print(f"picked {name_b}: index {index_b}")
-    images = torch.stack([image_a, image_b]).to(device)
-    means = encode_means(model, images)
-    print(f"mu shape: {tuple(means.shape)}")
-    z = interpolate_latents(means[0], means[1], STEPS)
-    print(f"z shape: {tuple(z.shape)}")
-    print(f"first point equals mu_a: {torch.equal(z[0], means[0])}")
-    print(f"last point equals mu_b: {torch.equal(z[-1], means[1])}")
-    decoded = decode_images(model, z)
-    print(f"images shape: {tuple(decoded.shape)}")
+    for i, (name_a, name_b) in enumerate(CLASS_PAIRS):
+        image_a, index_a = pick_by_class(test_set, name_a)
+        image_b, index_b = pick_by_class(test_set, name_b)
+        print(f"picked {name_a}: index {index_a}")
+        print(f"picked {name_b}: index {index_b}")
+        images = torch.stack([image_a, image_b]).to(device)
+        means = encode_means(model, images)
+        print(f"mu shape: {tuple(means.shape)}")
+        z = interpolate_latents(means[0], means[1], STEPS)
+        print(f"z shape: {tuple(z.shape)}")
+        print(f"first point equals mu_a: {torch.equal(z[0], means[0])}")
+        print(f"last point equals mu_b: {torch.equal(z[-1], means[1])}")
+        decoded = decode_images(model, z)
+        print(f"images shape: {tuple(decoded.shape)}")
+        path = save_interpolation_row(
+            images.cpu(), decoded.cpu(), OUTPUT_DIR / f"interpolation_{i}.png"
+        )
+        print(f"saved {name_a} -> {name_b}: {path}")
 
 
 if __name__ == "__main__":

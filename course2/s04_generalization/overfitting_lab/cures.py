@@ -23,6 +23,8 @@ SEED = 0
 EPOCHS = 1000
 LR = 0.01
 N_MORE = 200
+WEIGHT_DECAY = 1.0
+DROPOUT = 0.5
 OUT_DIR = Path("outputs") / "overfitting_lab"
 INIT_PATH = OUT_DIR / "init_state.pt"
 
@@ -39,11 +41,12 @@ def initial_state():
 
 
 def run(cure=None):
-    if cure not in (None, "more_data", "copies"):
+    if cure not in (None, "more_data", "copies", "weight_decay", "dropout"):
         raise ValueError(f"Unknown cure: {cure}")
 
     set_seed(SEED)
-    model = PolyMLP()
+    dropout = DROPOUT if cure == "dropout" else 0.0
+    model = PolyMLP(dropout=dropout)
     model.load_state_dict(initial_state())
     x, y = make_train()
     x_test, y_test = make_test()
@@ -63,7 +66,12 @@ def run(cure=None):
     val_loader = DataLoader(
         TensorDataset(x_val, y_val), batch_size=len(x_val)
     )
-    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    if cure == "weight_decay":
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY
+        )
+    else:
+        optimizer = torch.optim.Adam(model.parameters(), lr=LR)
     with contextlib.redirect_stderr(io.StringIO()):
         history = fit(
             model,
@@ -88,7 +96,7 @@ def run(cure=None):
 
 def main():
     results = {}
-    for cure in [None, "more_data", "copies"]:
+    for cure in [None, "more_data", "copies", "weight_decay", "dropout"]:
         _, result = run(cure)
         name = result["cure"]
         results[name] = {

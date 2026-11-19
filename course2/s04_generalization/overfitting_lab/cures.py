@@ -1,0 +1,97 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, TensorDataset
+
+from common.seed import set_seed
+from common.train_loop import fit
+from s04_generalization.overfitting_lab.data import make_test, make_train
+from s04_generalization.overfitting_lab.model import (
+    PolyMLP,
+    regression_step_fn,
+)
+
+SEED = 0
+EPOCHS = 1000
+LR = 0.01
+OUT_DIR = Path("outputs") / "overfitting_lab"
+INIT_PATH = OUT_DIR / "init_state.pt"
+
+
+def initial_state():
+    if INIT_PATH.exists():
+        return torch.load(INIT_PATH, map_location="cpu", weights_only=True)
+    set_seed(SEED)
+    model = PolyMLP()
+    state = model.state_dict()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    torch.save(state, INIT_PATH)
+    return state
+
+
+def run(cure=None):
+    if cure is not None:
+        raise ValueError(f"Unknown cure: {cure}")
+
+    set_seed(SEED)
+    model = PolyMLP()
+    model.load_state_dict(initial_state())
+    x, y = make_train()
+    x_test, y_test = make_test()
+    x_val, y_val = x_test, y_test
+    patience = None
+
+    train_loader = DataLoader(TensorDataset(x, y), batch_size=len(x))
+    val_loader = DataLoader(
+        TensorDataset(x_val, y_val), batch_size=len(x_val)
+    )
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    with contextlib.redirect_stderr(io.StringIO()):
+        history = fit(
+            model,
+            train_loader,
+            val_loader,
+            optimizer,
+            regression_step_fn,
+            epochs=EPOCHS,
+            device="cpu",
+            patience=patience,
+        )
+
+    model.eval()
+    with torch.inference_mode():
+        test_err = F.mse_loss(model(x_test), y_test).item()
+    return model, {
+        "cure": cure or "baseline",
+        "test_err": test_err,
+        "epochs_run": len(history),
+    }
+
+
+def main():
+    results = {}
+    for cure in [None]:
+        _, result = run(cure)
+        name = result["cure"]
+        results[name] = {
+            "test_err": result["test_err"],
+            "epochs_run": result["epochs_run"],
+        }
+        print(
+            f"{name:<12} test MSE {result['test_err']:.4f}  "
+            f"(epochs {result['epochs_run']})"
+        )
+
+    baseline = json.loads(
+        (OUT_DIR / "baseline.json").read_text(encoding="utf-8")
+    )
+    matches = abs(results["baseline"]["test_err"] - baseline["test_err"]) < 1e-6
+    print(f"matches baseline.json: {matches}")
+
+
+if __name__ == "__main__":
+    main()

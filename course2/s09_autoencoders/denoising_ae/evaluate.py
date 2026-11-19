@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import torch
 from torch.utils.data import DataLoader
+from torchvision.utils import make_grid, save_image
 
 from s09_autoencoders.denoising_ae.model import DenoisingAE
 from s09_autoencoders.denoising_ae.noise import (
@@ -25,6 +28,23 @@ def evaluate_strength(model, clean_images, strength, seed=VAL_NOISE_SEED):
             restored, clean_images
         ).mean().item(),
     }
+
+
+def save_grid(model, clean_images, strength, path, seed=VAL_NOISE_SEED):
+    clean = clean_images[:8]
+    noisy = make_val_noisy(clean, strength, seed)
+    with torch.inference_mode():
+        restored = model(noisy)
+    grid = make_grid(
+        torch.cat([noisy, restored, clean]),
+        nrow=8,
+        padding=2,
+        pad_value=1.0,
+    )
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    save_image(grid, path)
+    return path
 
 
 def load_val_images():
@@ -56,6 +76,10 @@ def main():
             f"{strength:>8.1f}  {errors['input_error']:>11.4f}  "
             f"{errors['restored_error']:>14.4f}  {str(passed):>8}"
         )
+        path = (
+            Path("outputs") / "denoising_ae" / f"denoising_grid_{strength}.png"
+        )
+        print(f"saved: {save_grid(model, clean_images, strength, path)}")
     print(f"all strengths passed: {all_passed}")
 
 

@@ -90,20 +90,25 @@ def main() -> None:
     parser.add_argument("--subset", type=int, default=Config().subset)
     parser.add_argument("--epochs", type=int, default=Config().epochs)
     parser.add_argument("--preview-lr", action="store_true")
+    parser.add_argument("--patience", type=int)
     args = parser.parse_args()
     if args.subset is not None and args.subset < 0:
         parser.error("--subset must be non-negative; use 0 for the full split")
     if args.epochs <= 0:
         parser.error("--epochs must be positive")
+    if args.patience is not None and args.patience <= 0:
+        parser.error("--patience must be positive")
     config_fn = full_config if args.config == "full" else Config
     cfg = config_fn(subset=args.subset or None, epochs=args.epochs)
+    if args.patience is not None:
+        cfg = dataclasses.replace(cfg, patience=args.patience)
     set_seed(cfg.seed)
     device = get_device()
     train_loader, val_loader, _, _ = make_loaders(cfg)
     if args.preview_lr:
         preview_schedule(cfg, len(train_loader))
         return
-    model = CifarCNN().to(device)
+    model = CifarCNN(dropout_p=cfg.dropout_p).to(device)
     optimizer = build_optimizer(model, cfg)
     scheduler = build_scheduler(optimizer, cfg, len(train_loader))
     print(f"Config: {args.config}  run_name: {cfg.run_name}")
@@ -125,12 +130,19 @@ def main() -> None:
         epochs=cfg.epochs,
         device=device,
         run_dir=run_dir,
+        patience=cfg.patience,
     )
     for row in history:
         print(
             f"epoch {row['epoch']}  train_loss {row['train_loss']:.4f}  "
             f"val_loss {row['val_loss']:.4f}  val_acc {row['val_acc']:.4f}"
         )
+    best_row = min(history, key=lambda row: row["val_loss"])
+    print(
+        f"Best epoch: {best_row['epoch']} "
+        f"(val_loss {best_row['val_loss']:.4f})"
+    )
+    print(f"Epochs run: {len(history)} / {cfg.epochs}")
     print(f"Log: {log_path}")
     print(f"Config: {run_dir / 'config.json'}")
 

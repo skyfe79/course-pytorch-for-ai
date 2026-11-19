@@ -11,7 +11,7 @@ def conv_block(in_ch: int, out_ch: int) -> nn.Sequential:
 
 
 class CifarCNN(nn.Module):
-    def __init__(self, num_classes: int = 10) -> None:
+    def __init__(self, num_classes: int = 10, dropout_p: float = 0.0) -> None:
         super().__init__()
         self.features = nn.Sequential(
             conv_block(3, 32),
@@ -23,10 +23,11 @@ class CifarCNN(nn.Module):
         )
         with torch.no_grad():
             flat = self.features(torch.zeros(1, 3, 32, 32)).numel()
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(flat, num_classes),
-        )
+        layers = [nn.Flatten()]
+        if dropout_p > 0:
+            layers.append(nn.Dropout(dropout_p))
+        layers.append(nn.Linear(flat, num_classes))
+        self.classifier = nn.Sequential(*layers)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.classifier(self.features(x))

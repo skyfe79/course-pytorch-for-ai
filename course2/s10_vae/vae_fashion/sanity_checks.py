@@ -3,7 +3,10 @@ import torch
 from s10_vae.vae_fashion.config import BETA, SEED, logits_shape, mu_shape
 from s10_vae.vae_fashion.loss import vae_loss
 from s10_vae.vae_fashion.model import VAE
-from s10_vae.vae_fashion.train import build_loaders
+from s10_vae.vae_fashion.train import build_loaders, build_optimizer
+
+
+OVERFIT_RATIO = 0.6
 
 
 def check_shapes(model, x):
@@ -86,6 +89,39 @@ def check_initial_loss(model):
     print("initial loss is finite and does not scale with batch size")
 
 
+def check_overfit_one_batch(
+    steps=200, batch_size=32, seed=SEED, verbose=True,
+):
+    torch.manual_seed(seed)
+    device = "cpu"
+    model = VAE().to(device)
+    x = load_batch(batch_size).to(device)
+    optimizer = build_optimizer(model)
+    model.train()
+    losses = []
+    for step in range(steps):
+        logits, mu, logvar = model(x)
+        loss, _, _ = vae_loss(logits, x, mu, logvar, BETA)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        losses.append(loss.item())
+        if verbose and (step % 50 == 0 or step == steps - 1):
+            print(f"step {step:>3}  loss {loss.item():.4f}")
+    ratio = losses[-1] / losses[0]
+    assert losses[-1] < OVERFIT_RATIO * losses[0], (
+        f"one-batch loss ratio: expected < {OVERFIT_RATIO}, "
+        f"got {ratio:.4f}; check learning rate, loss sign, "
+        "and parameters passed to the optimizer"
+    )
+    if verbose:
+        print(
+            f"one-batch overfit passed: {losses[0]:.4f} -> "
+            f"{losses[-1]:.4f}, ratio {ratio:.4f}"
+        )
+    return losses
+
+
 def main():
     torch.manual_seed(SEED)
     device = "cpu"
@@ -94,6 +130,15 @@ def main():
     check_shapes(model, x)
     print()
     check_initial_loss(model)
+    print()
+    losses = check_overfit_one_batch()
+    repeated_losses = check_overfit_one_batch(verbose=False)
+    assert losses == repeated_losses, (
+        "same seed on CPU produced different loss curves"
+    )
+    print("same seed, same device: same curve")
+    print()
+    print("all sanity checks passed")
 
 
 if __name__ == "__main__":

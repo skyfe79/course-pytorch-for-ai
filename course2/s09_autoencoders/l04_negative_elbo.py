@@ -2,6 +2,15 @@ import torch
 from torch.nn import functional as F
 
 from common.seed import set_seed
+from s09_autoencoders.l03_vae_kl import kl_closed_form
+
+
+def vae_loss(logits, x, mu, logvar, beta=1.0):
+    recon = F.binary_cross_entropy_with_logits(
+        logits, x, reduction="sum"
+    ) / x.shape[0]
+    kl = kl_closed_form(mu, logvar).mean()
+    return recon + beta * kl, recon, kl
 
 
 def main():
@@ -27,6 +36,21 @@ def main():
         f"sum over 64: {total.item():.4f}"
     )
     print(f"ratio: {(total / sum_over_8).item():.4f}")
+
+    mu = torch.randn(64, 16)
+    logvar = torch.randn(64, 16)
+    print(f"kl_closed_form.shape: {kl_closed_form(mu, logvar).shape}")
+    loss, recon, kl = vae_loss(logits, x, mu, logvar)
+    print(f"loss.shape: {loss.shape}")
+    print(f"recon: {recon.item():.4f}")
+    print(f"kl: {kl.item():.4f}")
+    print(f"loss: {loss.item():.4f}")
+    print(
+        f"all finite: "
+        f"{torch.isfinite(torch.stack((loss, recon, kl))).all().item()}"
+    )
+    beta4_loss, _, _ = vae_loss(logits, x, mu, logvar, beta=4.0)
+    print(f"beta=4 loss: {beta4_loss.item():.4f}")
 
 
 if __name__ == "__main__":

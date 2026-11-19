@@ -1,4 +1,5 @@
 import torch
+import torch.nn.functional as F
 
 from common.seed import set_seed
 
@@ -44,6 +45,14 @@ def main() -> None:
     print(f"Matrix shape: {tuple(M.shape)}")
     print(f"Nonzero elements: {torch.count_nonzero(M).item()} / {M.numel()}")
     print("Matrix output matches loop output: passed")
+
+    out_f = F.conv2d(x[None, None], k[None, None])[0, 0]
+    torch.testing.assert_close(out_f, out_loops)
+    torch.testing.assert_close(out_f, out_mat)
+    flipped = conv2d_loops(x, torch.flip(k, dims=(0, 1)))
+    print(f"Flipped kernel matches F.conv2d: {torch.allclose(flipped, out_f)}")
+    print(f"Flipped kernel max abs difference: {(flipped - out_f).abs().max().item():.6f}")
+    print("Loop, matrix, and F.conv2d outputs all matched.")
 
 
 if __name__ == "__main__":

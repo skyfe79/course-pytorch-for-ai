@@ -7,7 +7,7 @@ from torchvision.transforms import v2
 
 from common.device import get_device
 from common.plotting import save_figure
-from s10_vae.vae_fashion.config import CHECKPOINT_PATH
+from s10_vae.vae_fashion.config import CHECKPOINT_PATH, LATENT_DIM, SEED
 from s10_vae.vae_fashion.model import VAE
 
 
@@ -55,6 +55,13 @@ def save_grid(rows, path):
     return save_figure(fig, path)
 
 
+def sample_from_prior(model, n, seed, device):
+    g = torch.Generator().manual_seed(seed)
+    z = torch.randn(n, LATENT_DIM, generator=g).to(device)
+    with torch.inference_mode():
+        return torch.sigmoid(model.decode(z))
+
+
 def main():
     device = get_device()
     model = load_model(CHECKPOINT_PATH, device)
@@ -68,6 +75,14 @@ def main():
     print(
         f"same reconstruction twice: {torch.equal(recons, repeated_recons)}"
     )
+
+    samples = sample_from_prior(model, 16, SEED, device)
+    path = save_grid(
+        [samples[:8].cpu(), samples[8:].cpu()], OUTPUT_DIR / "samples.png"
+    )
+    print(f"saved samples: {path}")
+    repeated_samples = sample_from_prior(model, 16, SEED, device)
+    print(f"same seed, same samples: {torch.equal(samples, repeated_samples)}")
 
 
 if __name__ == "__main__":

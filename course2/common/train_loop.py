@@ -10,7 +10,7 @@ from common.run_log import append_log
 def fit(
     model, train_loader, val_loader, optimizer, step_fn, *,
     scheduler=None, epochs=1, device="cpu", run_dir=None,
-    patience=None, monitor="val_loss",
+    patience=None, monitor="val_loss", max_grad_norm=None,
 ):
     history = []
     best = float("inf")
@@ -27,6 +27,11 @@ def fit(
             loss, metrics = step_fn(model, batch, device)
             optimizer.zero_grad()
             loss.backward()
+            if max_grad_norm is not None:
+                total = torch.nn.utils.clip_grad_norm_(
+                    model.parameters(), max_grad_norm,
+                )
+                metrics["grad_norm"] = total.item()
             optimizer.step()
             if scheduler is not None:
                 scheduler.step()

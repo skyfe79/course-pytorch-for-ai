@@ -13,7 +13,10 @@ from common.plotting import plot_run, save_figure
 from common.seed import set_seed
 from common.train_loop import classification_step, fit
 from s05_trainability.net_doctor.fixes import CONFIGS, build_model
-from s05_trainability.net_doctor.histograms import plot_layer_histograms
+from s05_trainability.net_doctor.histograms import (
+    compare_runs,
+    plot_layer_histograms,
+)
 from s05_trainability.net_doctor.hooks import (
     ActivationGradRecorder,
     named_blocks,
@@ -69,6 +72,7 @@ def run(config_name, device):
     history = fit(
         model, train_loader, val_loader, optimizer, classification_step,
         epochs=3, device=device, run_dir=run_dir,
+        max_grad_norm=config.clip_max_norm,
     )
     for row in history:
         line = (
@@ -77,6 +81,8 @@ def run(config_name, device):
             f"  val_loss {row['val_loss']:.4f}"
             f"  val_acc {row['val_acc']:.4f}"
         )
+        if "train_grad_norm" in row:
+            line += f"  grad_norm {row['train_grad_norm']:.4e}"
         print(line)
 
     activations, gradients = diagnose_batch(model, batch, device)
@@ -102,6 +108,9 @@ def main():
     device = get_device()
     for name in names:
         run(name, device)
+    print(compare_runs(
+        list(CONFIGS), Path("outputs/net_doctor/compare_loss.png"),
+    ))
 
 
 if __name__ == "__main__":

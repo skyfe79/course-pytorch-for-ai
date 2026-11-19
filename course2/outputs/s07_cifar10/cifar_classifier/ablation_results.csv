@@ -1,0 +1,7 @@
+run,best_val_acc,best_epoch,epochs_run,final_train_loss,diff_vs_full
+no_augmentation,0.6536,14,15,0.6271,0.0168
+fixed_lr,0.6418,11,14,1.0621,0.005
+full,0.6368,14,15,1.1261,0.0
+no_weight_decay,0.6312,14,15,1.1372,-0.0056
+baseline,0.563,15,15,1.1104,-0.0738
+no_batchnorm,0.562,14,15,1.2601,-0.0748

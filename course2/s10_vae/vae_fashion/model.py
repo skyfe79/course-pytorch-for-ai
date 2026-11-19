@@ -4,6 +4,7 @@ from torch import nn
 from s10_vae.vae_fashion.config import (
     IMAGE_CHANNELS,
     LATENT_DIM,
+    SEED,
     logits_shape,
     mu_shape,
 )
@@ -72,10 +73,47 @@ def check_decoder():
         assert logits.shape == logits_shape(4)
 
 
+class VAE(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.encoder = Encoder()
+        self.decoder = Decoder()
+
+    def encode(self, x):
+        return self.encoder(x)
+
+    def reparameterize(self, mu, logvar):
+        return mu + torch.exp(0.5 * logvar) * torch.randn_like(mu)
+
+    def decode(self, z):
+        return self.decoder(z)
+
+    def forward(self, x):
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar)
+        return self.decode(z), mu, logvar
+
+
+def check_vae():
+    torch.manual_seed(SEED)
+    model = VAE()
+    with torch.inference_mode():
+        logits, mu, logvar = model(torch.zeros(4, 1, 28, 28))
+        print(f"logits {tuple(logits.shape)}")
+        print(f"mu {tuple(mu.shape)}")
+        print(f"logvar {tuple(logvar.shape)}")
+        assert logits.shape == logits_shape(4)
+        assert mu.shape == mu_shape(4)
+        assert logvar.shape == mu_shape(4)
+        print("Shape contract OK.")
+
+
 def main():
     check_encoder()
     print()
     check_decoder()
+    print()
+    check_vae()
 
 
 if __name__ == "__main__":

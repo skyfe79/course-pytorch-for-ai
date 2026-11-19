@@ -1,4 +1,5 @@
 import copy
+import time
 
 import torch
 import torch.nn.functional as F
@@ -18,6 +19,7 @@ def fit(
     wait = 0
     best_state = None
     for epoch in range(epochs):
+        started_at = time.perf_counter()
         model.train()
         train_loss = 0.0
         train_metrics = {}
@@ -62,6 +64,7 @@ def fit(
         row["val_loss"] = round(val_loss / val_count, 4)
         for key, value in val_metrics.items():
             row[f"val_{key}"] = round(value / val_count, 4)
+        row["seconds"] = round(time.perf_counter() - started_at, 2)
         if run_dir is not None:
             append_log(run_dir, row)
         history.append(row)

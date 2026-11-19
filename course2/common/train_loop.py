@@ -8,8 +8,12 @@ from common.run_log import append_log
 def fit(
     model, train_loader, val_loader, optimizer, step_fn, *,
     scheduler=None, epochs=1, device="cpu", run_dir=None,
+    patience=None, monitor="val_loss",
 ):
     history = []
+    best = float("inf")
+    best_epoch = 0
+    wait = 0
     for epoch in range(epochs):
         model.train()
         train_loss = 0.0
@@ -53,6 +57,20 @@ def fit(
         if run_dir is not None:
             append_log(run_dir, row)
         history.append(row)
+        score = row[monitor]
+        if score < best:
+            best = score
+            best_epoch = epoch + 1
+            wait = 0
+        else:
+            wait += 1
+        if patience is not None and wait >= patience:
+            print(
+                f"early stop at epoch {epoch + 1}: no {monitor} "
+                f"improvement for {patience} epochs "
+                f"(best epoch {best_epoch}, {monitor} {best:.4f})"
+            )
+            break
     return history
 
 

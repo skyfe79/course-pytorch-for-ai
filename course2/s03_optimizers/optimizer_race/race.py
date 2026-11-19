@@ -1,6 +1,12 @@
 import torch
 
-from s03_optimizers.optimizer_race.optimizers import Adam, Momentum, RMSProp, SGD
+from s03_optimizers.optimizer_race.optimizers import (
+    Adam,
+    AdamW,
+    Momentum,
+    RMSProp,
+    SGD,
+)
 from s03_optimizers.optimizer_race.surfaces import START_POINT, rosenbrock
 
 
@@ -17,6 +23,11 @@ PAIRS = {
         Adam,
         torch.optim.Adam,
         dict(lr=1e-2, betas=(0.9, 0.999), eps=1e-8),
+    ),
+    "adamw": (
+        AdamW,
+        torch.optim.AdamW,
+        dict(lr=1e-2, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01),
     ),
 }
 
@@ -53,4 +64,4 @@ def race(steps=STEPS):
 
 if __name__ == "__main__":
     race()
-    print("all 4 optimizers match torch.optim on cpu float64")
+    print(f"all {len(PAIRS)} optimizers match torch.optim on cpu float64")

@@ -83,3 +83,22 @@ class Adam(torch.optim.Optimizer):
                 v_hat = exp_avg_sq / (1 - beta2 ** t)
                 denominator = v_hat.sqrt().add_(group["eps"])
                 p.addcdiv_(m_hat, denominator, value=-group["lr"])
+
+
+class AdamW(Adam):
+    def __init__(
+        self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01
+    ):
+        super().__init__(params, lr=lr, betas=betas, eps=eps)
+        self.defaults["weight_decay"] = weight_decay
+        for group in self.param_groups:
+            group.setdefault("weight_decay", weight_decay)
+
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                p.mul_(1 - group["lr"] * group["weight_decay"])
+        super().step()

@@ -10,6 +10,7 @@ from torchvision import datasets
 from torchvision.transforms import v2
 
 from common.device import get_device
+from common.linalg_tools import pca_fit, pca_project, pca_reconstruct
 from common.plotting import save_figure
 from common.seed import set_seed
 from common.train_loop import fit
@@ -137,9 +138,73 @@ def plot_learning_curves(history, path):
     print(save_figure(fig, path))
 
 
+def flatten_images(dataset):
+    loader = DataLoader(dataset, batch_size=config["batch_size"])
+    return torch.cat([images.flatten(1) for images, _ in loader])
 
 
+def pca_recon_mse(train_flat, val_flat, k):
+    mean, components, _ = pca_fit(train_flat, k)
+    codes = pca_project(val_flat, mean, components)
+    reconstructions = pca_reconstruct(codes, mean, components)
+    return F.mse_loss(reconstructions, val_flat).item()
 
+
+def recon_mse(model, loader, device):
+    model.eval()
+    squared_error = 0.0
+    pixel_count = 0
+    with torch.inference_mode():
+        for images, _ in loader:
+            images = images.to(device)
+            reconstructions = model(images)
+            squared_error += F.mse_loss(
+                reconstructions, images, reduction="sum"
+            ).item()
+            pixel_count += images.numel()
+    return squared_error / pixel_count
+
+
+def plot_mse_comparison(results, path):
+    fig, ax = plt.subplots(figsize=(6, 4))
+    sizes = [row["k"] for row in results]
+    ax.plot(
+        sizes, [row["pca_mse"] for row in results], marker="o", label="PCA"
+    )
+    ax.plot(
+        sizes, [row["ae_mse"] for row in results],
+        marker="o", label="Autoencoder",
+    )
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(sizes, labels=[f"{k}" for k in sizes])
+    ax.set_xlabel("Code size k")
+    ax.set_ylabel("Validation MSE per pixel")
+    ax.legend()
+    fig.tight_layout()
+    print(save_figure(fig, path))
+
+
+def plot_pca_comparison(model, images, train_flat, device, path):
+    images = images[:8].cpu()
+    mean, components, _ = pca_fit(train_flat, config["code_dim"])
+    codes = pca_project(images.flatten(1), mean, components)
+    pca_images = pca_reconstruct(codes, mean, components).reshape_as(images)
+    model.eval()
+    with torch.inference_mode():
+        ae_images = model(images.to(device)).cpu()
+    fig, axes = plt.subplots(3, 8, figsize=(12, 4.5))
+    rows = (images, pca_images, ae_images)
+    labels = ("Input", "PCA", "Autoencoder")
+    for row, (batch, label) in enumerate(zip(rows, labels)):
+        for column in range(8):
+            axes[row, column].imshow(
+                batch[column, 0], cmap="gray", vmin=0, vmax=1
+            )
+            axes[row, column].set_xticks([])
+            axes[row, column].set_yticks([])
+        axes[row, 0].set_ylabel(label)
+    fig.tight_layout()
+    print(save_figure(fig, path))
 
 
 def main():
@@ -182,6 +247,27 @@ def main():
     )
     plot_learning_curves(history, config["output_dir"] / "ae_curves.png")
 
+    train_flat = flatten_images(train_set)
+    val_flat = flatten_images(val_set)
+    results = []
+    for k in (2, 8, 32):
+        pca_mse = pca_recon_mse(train_flat, val_flat, k)
+        if k == config["code_dim"]:
+            comparison_model = model
+        else:
+            comparison_model, _ = train_autoencoder(
+                k, train_set, val_set, device, epochs
+            )
+        ae_mse = recon_mse(comparison_model, val_loader, device)
+        results.append({"k": k, "pca_mse": pca_mse, "ae_mse": ae_mse})
+    print("k  pca_mse  ae_mse")
+    for row in results:
+        print(f"{row['k']}  {row['pca_mse']:.4f}  {row['ae_mse']:.4f}")
+    plot_mse_comparison(results, config["output_dir"] / "ae_vs_pca.png")
+    plot_pca_comparison(
+        model, val_images, train_flat, device,
+        config["output_dir"] / "pca_vs_ae_k32.png",
+    )
 
 
 if __name__ == "__main__":

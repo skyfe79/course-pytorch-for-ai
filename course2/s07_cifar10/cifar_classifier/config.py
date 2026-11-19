@@ -9,6 +9,7 @@ class Config:
     lr: float = 0.01
     subset: int | None = 10000
     val_size: int = 5000
+    augment: bool = True
     data_dir: str = "data"
     run_name: str = "baseline"
 
@@ -44,7 +45,7 @@ def main() -> None:
     baseline = Config()
     full = full_config()
     fields = (
-        "optimizer", "weight_decay", "warmup_steps", "use_schedule",
+        "augment", "optimizer", "weight_decay", "warmup_steps", "use_schedule",
         "dropout_p", "patience", "he_init", "use_batchnorm", "lr",
     )
     print(f"{'field':<18} {'baseline':>12} {'full':>12}")

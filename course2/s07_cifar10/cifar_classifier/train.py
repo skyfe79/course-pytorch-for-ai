@@ -82,6 +82,42 @@ def classification_step_fn(
     return loss, {"acc": acc}
 
 
+def run_dir_for(run_name: str) -> Path:
+    return Path("runs") / "cifar_classifier" / run_name
+
+
+def train(cfg: Config) -> list[dict]:
+    set_seed(cfg.seed)
+    device = get_device()
+    train_loader, val_loader, _, _ = make_loaders(cfg)
+    model = build_model(cfg).to(device)
+    optimizer = build_optimizer(model, cfg)
+    scheduler = build_scheduler(optimizer, cfg, len(train_loader))
+    print(f"Run: {cfg.run_name}")
+    print(
+        f"Optimizer: {cfg.optimizer}  "
+        f"Scheduler: {'warmup + cosine' if scheduler is not None else 'off'}"
+    )
+    run_dir = run_dir_for(cfg.run_name)
+    log_path = run_dir / "log.csv"
+    log_path.unlink(missing_ok=True)
+    save_config(run_dir, dataclasses.asdict(cfg))
+    history = fit(
+        model=model,
+        train_loader=train_loader,
+        val_loader=val_loader,
+        optimizer=optimizer,
+        scheduler=scheduler,
+        step_fn=classification_step_fn,
+        epochs=cfg.epochs,
+        device=device,
+        run_dir=run_dir,
+        patience=cfg.patience,
+    )
+    torch.save(model.state_dict(), run_dir / "model.pt")
+    return history
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -102,36 +138,11 @@ def main() -> None:
     cfg = config_fn(subset=args.subset or None, epochs=args.epochs)
     if args.patience is not None:
         cfg = dataclasses.replace(cfg, patience=args.patience)
-    set_seed(cfg.seed)
-    device = get_device()
-    train_loader, val_loader, _, _ = make_loaders(cfg)
     if args.preview_lr:
+        train_loader, _, _, _ = make_loaders(cfg)
         preview_schedule(cfg, len(train_loader))
         return
-    model = build_model(cfg).to(device)
-    optimizer = build_optimizer(model, cfg)
-    scheduler = build_scheduler(optimizer, cfg, len(train_loader))
-    print(f"Config: {args.config}  run_name: {cfg.run_name}")
-    print(
-        f"Optimizer: {cfg.optimizer}  "
-        f"Scheduler: {'warmup + cosine' if scheduler is not None else 'off'}"
-    )
-    run_dir = Path("runs") / "cifar_classifier" / cfg.run_name
-    log_path = run_dir / "log.csv"
-    log_path.unlink(missing_ok=True)
-    save_config(run_dir, dataclasses.asdict(cfg))
-    history = fit(
-        model=model,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        optimizer=optimizer,
-        scheduler=scheduler,
-        step_fn=classification_step_fn,
-        epochs=cfg.epochs,
-        device=device,
-        run_dir=run_dir,
-        patience=cfg.patience,
-    )
+    history = train(cfg)
     for row in history:
         print(
             f"epoch {row['epoch']}  train_loss {row['train_loss']:.4f}  "
@@ -143,11 +154,11 @@ def main() -> None:
         f"(val_loss {best_row['val_loss']:.4f})"
     )
     print(f"Epochs run: {len(history)} / {cfg.epochs}")
-    baseline_log = Path("runs") / "cifar_classifier" / "baseline" / "log.csv"
-    full_log = Path("runs") / "cifar_classifier" / "full" / "log.csv"
+    baseline_log = run_dir_for("baseline") / "log.csv"
+    full_log = run_dir_for("full") / "log.csv"
     print(f"Baseline log: {baseline_log} (exists: {baseline_log.exists()})")
     print(f"Full log: {full_log}")
-    print(f"Config: {run_dir / 'config.json'}")
+    print(f"Config: {run_dir_for(cfg.run_name) / 'config.json'}")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ def main() -> None:
     model = build_mlp(6, 32, nn.Tanh)
     x = torch.randn(64, 32)
     records: dict[str, torch.Tensor] = {}
+    grad_records: dict[str, torch.Tensor] = {}
 
     def make_forward_hook(
         name: str,
@@ -23,6 +24,11 @@ def main() -> None:
             output: torch.Tensor,
         ) -> None:
             records[name] = output.detach().cpu()
+            if output.requires_grad:
+                def record_gradient(grad: torch.Tensor) -> None:
+                    grad_records[name] = grad.detach().cpu()
+
+                output.register_hook(record_gradient)
 
         return hook
 
@@ -41,6 +47,12 @@ def main() -> None:
             f"  mean {activation.mean().item():.4f}"
             f"  std {activation.std().item():.4f}"
         )
+
+    loss = model(x).pow(2).mean()
+    loss.backward()
+    print("\nGradients")
+    for name, gradient in grad_records.items():
+        print(f"{name}  grad norm {gradient.norm().item():.2e}")
 
 
 if __name__ == "__main__":

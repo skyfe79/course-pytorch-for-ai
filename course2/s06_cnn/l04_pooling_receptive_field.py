@@ -23,8 +23,34 @@ def show_pooling() -> None:
     print("floor((7 - 2) / 2) + 1 = 3; the last row and column are dropped.")
 
 
+def receptive_field(layers: list[tuple[str, int, int]]) -> list[int]:
+    r, jump = 1, 1
+    fields: list[int] = []
+    print(f"{'Layer':<10} {'r':>5} {'jump':>5}")
+    for name, k, s in layers:
+        r += (k - 1) * jump
+        jump *= s
+        fields.append(r)
+        print(f"{name:<10} {r:>5} {jump:>5}")
+    return fields
+
+
 def main() -> None:
     show_pooling()
+
+    print("\nReceptive field with pooling:")
+    with_pooling = receptive_field(
+        [("conv3", 3, 1), ("conv3", 3, 1), ("pool2", 2, 2), ("conv3", 3, 1)]
+    )
+    assert with_pooling == [3, 5, 6, 10]
+
+    print("\nReceptive field without pooling:")
+    without_pooling = receptive_field([("conv3", 3, 1)] * 4)
+    assert without_pooling == [3, 5, 7, 9]
+    print(
+        f"Final receptive fields: with pooling={with_pooling[-1]} "
+        f"vs without pooling={without_pooling[-1]}"
+    )
 
 
 if __name__ == "__main__":

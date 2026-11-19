@@ -1,7 +1,14 @@
 import torch
 import torch.nn.functional as F
 
-from s10_vae.vae_fashion.config import LATENT_DIM, SEED, logits_shape
+from s10_vae.vae_fashion.config import (
+    BATCH_SIZE,
+    BETA,
+    LATENT_DIM,
+    SEED,
+    logits_shape,
+    mu_shape,
+)
 
 
 def reconstruction_per_sample(logits, target):
@@ -41,10 +48,40 @@ def check_reconstruction():
         assert recon.shape == (4,)
 
 
+def vae_loss(logits, target, mu, logvar, beta):
+    recon = reconstruction_per_sample(logits, target)
+    kl = kl_per_sample(mu, logvar)
+    loss = (recon + beta * kl).mean()
+    return loss, recon.mean(), kl.mean()
+
+
+def check_vae_loss():
+    torch.manual_seed(SEED)
+    with torch.inference_mode():
+        logits = torch.randn(logits_shape(BATCH_SIZE))
+        target = torch.rand(logits_shape(BATCH_SIZE))
+        mu = torch.randn(mu_shape(BATCH_SIZE))
+        logvar = torch.randn(mu_shape(BATCH_SIZE))
+        recon = reconstruction_per_sample(logits, target)
+        kl = kl_per_sample(mu, logvar)
+        print(f"recon per sample {tuple(recon.shape)}")
+        print(f"KL per sample {tuple(kl.shape)}")
+        loss, recon_mean, kl_mean = vae_loss(
+            logits, target, mu, logvar, BETA
+        )
+        print(f"loss shape {loss.shape}")
+        print(f"loss {loss.item():.4f}")
+        print(f"recon mean {recon_mean.item():.4f}")
+        print(f"KL mean {kl_mean.item():.4f}")
+        assert loss.shape == torch.Size([])
+
+
 def main():
     check_kl()
     print()
     check_reconstruction()
+    print()
+    check_vae_loss()
 
 
 if __name__ == "__main__":

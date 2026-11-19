@@ -34,7 +34,7 @@ def compute_mean_std(dataset: Dataset) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 def build_transforms(
-    mean: torch.Tensor, std: torch.Tensor,
+    mean: torch.Tensor, std: torch.Tensor, augment: bool = True,
 ) -> tuple[v2.Compose, v2.Compose]:
     train_tf = v2.Compose([
         v2.RandomCrop(32, padding=4),
@@ -48,7 +48,7 @@ def build_transforms(
         v2.ToDtype(torch.float32, scale=True),
         v2.Normalize(mean.tolist(), std.tolist()),
     ])
-    return train_tf, eval_tf
+    return (train_tf if augment else eval_tf), eval_tf
 
 
 def make_loaders(
@@ -63,7 +63,7 @@ def make_loaders(
     )
     train_idx, val_idx = split_indices(len(train_set), cfg.val_size, cfg.seed)
     mean, std = compute_mean_std(Subset(train_set, train_idx))
-    train_tf, eval_tf = build_transforms(mean, std)
+    train_tf, eval_tf = build_transforms(mean, std, cfg.augment)
     train_set.transform = train_tf
     val_set = datasets.CIFAR10(
         root=cfg.data_dir, train=True, download=False, transform=eval_tf,

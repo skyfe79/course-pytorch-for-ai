@@ -10,7 +10,8 @@ class DeepSigmoidMLP(nn.Module):
         super().__init__()
         sizes = [in_features] + [width] * depth
         self.hidden = nn.ModuleList(
-            nn.Linear(a, b) for a, b in zip(sizes[:-1], sizes[1:])
+            nn.Sequential(nn.Linear(a, b), nn.Sigmoid())
+            for a, b in zip(sizes[:-1], sizes[1:])
         )
         self.out = nn.Linear(width, out_features)
         self.init_std = init_std
@@ -24,8 +25,8 @@ class DeepSigmoidMLP(nn.Module):
 
     def forward(self, x):
         x = x.flatten(1)
-        for layer in self.hidden:
-            x = torch.sigmoid(layer(x))
+        for block in self.hidden:
+            x = block(x)
         return self.out(x)
 
 

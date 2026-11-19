@@ -25,6 +25,21 @@ def freeze_bn(model: nn.Module) -> None:
             module.eval()
 
 
+def build_optimizer(
+    model: nn.Module, backbone_lr: float, head_lr: float
+) -> torch.optim.Optimizer:
+    backbone_params = [
+        p for n, p in model.named_parameters() if not n.startswith("fc.")
+    ]
+    for p in backbone_params:
+        p.requires_grad_(True)
+    groups = [
+        {"params": backbone_params, "lr": backbone_lr},
+        {"params": list(model.fc.parameters()), "lr": head_lr},
+    ]
+    return torch.optim.AdamW(groups)
+
+
 def main() -> None:
     model = build_model()
     print(model.fc)
@@ -75,6 +90,14 @@ def main() -> None:
         f"model.training: {model.training}, "
         f"model.bn1.training: {model.bn1.training}"
     )
+
+    optimizer = build_optimizer(model, backbone_lr=1e-4, head_lr=1e-3)
+    for index, group in enumerate(optimizer.param_groups):
+        params = sum(p.numel() for p in group["params"])
+        print(f"group {index}: lr={group['lr']}, params={params}")
+    trainable, total = count_params(model)
+    print(f"trainable params: {trainable} / total params: {total}")
+    print(f"model.bn1.training after optimizer: {model.bn1.training}")
 
 
 if __name__ == "__main__":

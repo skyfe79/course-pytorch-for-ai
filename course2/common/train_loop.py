@@ -1,4 +1,6 @@
 import copy
+import time
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
@@ -11,13 +13,26 @@ def fit(
     model, train_loader, val_loader, optimizer, step_fn, *,
     scheduler=None, epochs=1, device="cpu", run_dir=None,
     patience=None, monitor="val_loss", max_grad_norm=None,
+    checkpoint_path=None,
 ):
+    start_epoch = 0
+    if checkpoint_path is not None:
+        checkpoint_path = Path(checkpoint_path)
+        if checkpoint_path.exists():
+            ckpt = torch.load(checkpoint_path, map_location=device)
+            model.load_state_dict(ckpt["model"])
+            optimizer.load_state_dict(ckpt["optimizer"])
+            if scheduler is not None:
+                scheduler.load_state_dict(ckpt["scheduler"])
+            start_epoch = ckpt["epoch"] + 1
+            print(f"Resumed from checkpoint after epoch {start_epoch}")
     history = []
     best = float("inf")
     best_epoch = 0
     wait = 0
     best_state = None
-    for epoch in range(epochs):
+    for epoch in range(start_epoch, epochs):
+        started_at = time.perf_counter()
         model.train()
         train_loss = 0.0
         train_metrics = {}
@@ -62,9 +77,24 @@ def fit(
         row["val_loss"] = round(val_loss / val_count, 4)
         for key, value in val_metrics.items():
             row[f"val_{key}"] = round(value / val_count, 4)
+        row["seconds"] = round(time.perf_counter() - started_at, 2)
+        row["lr"] = float(f"{optimizer.param_groups[0]['lr']:.6g}")
         if run_dir is not None:
             append_log(run_dir, row)
         history.append(row)
+        if checkpoint_path is not None:
+            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(
+                {
+                    "model": model.state_dict(),
+                    "optimizer": optimizer.state_dict(),
+                    "scheduler": (
+                        scheduler.state_dict() if scheduler is not None else None
+                    ),
+                    "epoch": epoch,
+                },
+                checkpoint_path,
+            )
         score = row[monitor]
         if score < best:
             best = score

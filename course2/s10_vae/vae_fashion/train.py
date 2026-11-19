@@ -1,14 +1,20 @@
 import math
+from pathlib import Path
 
 import torch
 from torch.utils.data import DataLoader, Subset, random_split
 from torchvision import datasets
 from torchvision.transforms import v2
 
+from common.device import get_device
+from common.seed import set_seed
+from common.train_loop import fit
 from s10_vae.vae_fashion.config import (
     BATCH_SIZE,
-    EPOCHS,
+    BETA,
+    CHECKPOINT_PATH,
     LEARNING_RATE,
+    MAX_GRAD_NORM,
     QUICK_TRAIN_SIZE,
     QUICK_VAL_SIZE,
     SEED,
@@ -16,6 +22,7 @@ from s10_vae.vae_fashion.config import (
     WARMUP_STEPS,
     WEIGHT_DECAY,
 )
+from s10_vae.vae_fashion.loss import make_vae_step_fn
 from s10_vae.vae_fashion.model import VAE
 
 
@@ -65,22 +72,51 @@ def build_scheduler(optimizer, total_steps):
     )
 
 
-def main():
-    train_loader, val_loader = build_loaders()
-    model = VAE()
-    optimizer = build_optimizer(model)
-    total_steps = EPOCHS * len(train_loader)
-    scheduler = build_scheduler(optimizer, total_steps)
-    print(f"total_steps: {total_steps}")
-    sample_steps = (
-        ("start", 0),
-        ("warmup peak", WARMUP_STEPS - 1),
-        ("cosine middle", WARMUP_STEPS + (total_steps - WARMUP_STEPS) // 2),
-        ("last", total_steps - 1),
+def train_vae(
+    model, train_loader, val_loader, optimizer, scheduler, epochs, device,
+    run_dir,
+):
+    run_dir = Path(run_dir)
+    (run_dir / "log.csv").unlink(missing_ok=True)
+    history = fit(
+        model=model,
+        train_loader=train_loader,
+        val_loader=val_loader,
+        optimizer=optimizer,
+        step_fn=make_vae_step_fn(BETA),
+        scheduler=scheduler,
+        epochs=epochs,
+        device=device,
+        run_dir=run_dir,
+        max_grad_norm=MAX_GRAD_NORM,
+        monitor="val_loss",
+        patience=epochs,
     )
-    for label, step in sample_steps:
-        lr = LEARNING_RATE * scheduler.lr_lambdas[0](step)
-        print(f"{label}: step={step}, lr={lr:.8g}")
+    CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), CHECKPOINT_PATH)
+    return history
+
+
+def main():
+    set_seed(SEED)
+    device = get_device()
+    train_loader, val_loader = build_loaders(quick=True)
+    model = VAE().to(device)
+    optimizer = build_optimizer(model)
+    epochs = 1
+    total_steps = epochs * len(train_loader)
+    scheduler = build_scheduler(optimizer, total_steps)
+    history = train_vae(
+        model, train_loader, val_loader, optimizer, scheduler, epochs,
+        device, Path("runs") / "vae_fashion",
+    )
+    print(f"mean train grad_norm: {history[0]['train_grad_norm']:.4f}")
+    best_row = min(history, key=lambda row: row["val_loss"])
+    print(
+        f"selected epoch: {best_row['epoch']} "
+        f"val_loss: {best_row['val_loss']:.4f}"
+    )
+    print(f"saved checkpoint: {CHECKPOINT_PATH}")
 
 
 if __name__ == "__main__":

@@ -30,6 +30,8 @@ from s10_vae.vae_fashion.train import (
 LATENT_DIM_2D = 2
 CHECKPOINT_2D_PATH = Path("checkpoints") / "vae_fashion" / "vae_latent2.pt"
 RUN_DIR_2D = Path("runs") / "vae_fashion_latent2"
+GRID_SIZE = 15
+GRID_LIMIT = 3.0
 
 
 def train_latent2d(quick, device):
@@ -85,6 +87,31 @@ def plot_class_scatter(mu, labels, class_names, path):
     return save_figure(fig, path)
 
 
+def decode_latent_grid(model, n, limit, device):
+    model.eval()
+    axis = torch.linspace(-limit, limit, n)
+    z1, z2 = torch.meshgrid(axis, axis.flip(0), indexing="xy")
+    z = torch.stack([z1, z2], dim=-1).reshape(-1, 2).to(device)
+    with torch.inference_mode():
+        images = torch.sigmoid(model.decode(z))
+    return z, images
+
+
+def save_grid_image(images, n, limit, path):
+    height, width = images.shape[-2:]
+    tiles = images.detach().cpu()[:, 0].reshape(n, n, height, width)
+    canvas = tiles.permute(0, 2, 1, 3).reshape(n * height, n * width)
+    fig, ax = plt.subplots(figsize=(8, 8))
+    ax.imshow(
+        canvas, cmap="gray", vmin=0, vmax=1, origin="upper",
+        extent=(-limit, limit, -limit, limit),
+    )
+    ax.set_xlabel("z1")
+    ax.set_ylabel("z2")
+    fig.tight_layout()
+    return save_figure(fig, path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true")
@@ -121,6 +148,15 @@ def main():
         mu, labels, test_set.classes, OUTPUT_DIR / "latent2d_scatter.png"
     )
     print(f"saved scatter: {scatter_path}")
+    z, images = decode_latent_grid(model, GRID_SIZE, GRID_LIMIT, device)
+    print(f"top-left z: {z[0].tolist()}")
+    print(f"bottom-right z: {z[-1].tolist()}")
+    print(f"z shape: {tuple(z.shape)}")
+    print(f"images shape: {tuple(images.shape)}")
+    grid_path = save_grid_image(
+        images, GRID_SIZE, GRID_LIMIT, OUTPUT_DIR / "latent2d_grid.png"
+    )
+    print(f"saved grid: {grid_path}")
 
 
 if __name__ == "__main__":

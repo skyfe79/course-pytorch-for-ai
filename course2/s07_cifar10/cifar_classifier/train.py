@@ -13,7 +13,7 @@ from common.seed import set_seed
 from common.train_loop import fit
 from s07_cifar10.cifar_classifier.config import Config, full_config
 from s07_cifar10.cifar_classifier.data import make_loaders
-from s07_cifar10.cifar_classifier.model import CifarCNN
+from s07_cifar10.cifar_classifier.model import build_model
 
 
 def build_optimizer(model: nn.Module, cfg: Config) -> torch.optim.Optimizer:
@@ -108,7 +108,7 @@ def main() -> None:
     if args.preview_lr:
         preview_schedule(cfg, len(train_loader))
         return
-    model = CifarCNN(dropout_p=cfg.dropout_p).to(device)
+    model = build_model(cfg).to(device)
     optimizer = build_optimizer(model, cfg)
     scheduler = build_scheduler(optimizer, cfg, len(train_loader))
     print(f"Config: {args.config}  run_name: {cfg.run_name}")
@@ -143,7 +143,10 @@ def main() -> None:
         f"(val_loss {best_row['val_loss']:.4f})"
     )
     print(f"Epochs run: {len(history)} / {cfg.epochs}")
-    print(f"Log: {log_path}")
+    baseline_log = Path("runs") / "cifar_classifier" / "baseline" / "log.csv"
+    full_log = Path("runs") / "cifar_classifier" / "full" / "log.csv"
+    print(f"Baseline log: {baseline_log} (exists: {baseline_log.exists()})")
+    print(f"Full log: {full_log}")
     print(f"Config: {run_dir / 'config.json'}")
 
 

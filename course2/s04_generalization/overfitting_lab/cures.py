@@ -9,7 +9,11 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from common.seed import set_seed
 from common.train_loop import fit
-from s04_generalization.overfitting_lab.data import make_test, make_train
+from s04_generalization.overfitting_lab.data import (
+    fresh_samples,
+    make_test,
+    make_train,
+)
 from s04_generalization.overfitting_lab.model import (
     PolyMLP,
     regression_step_fn,
@@ -18,6 +22,7 @@ from s04_generalization.overfitting_lab.model import (
 SEED = 0
 EPOCHS = 1000
 LR = 0.01
+N_MORE = 200
 OUT_DIR = Path("outputs") / "overfitting_lab"
 INIT_PATH = OUT_DIR / "init_state.pt"
 
@@ -34,7 +39,7 @@ def initial_state():
 
 
 def run(cure=None):
-    if cure is not None:
+    if cure not in (None, "more_data", "copies"):
         raise ValueError(f"Unknown cure: {cure}")
 
     set_seed(SEED)
@@ -44,6 +49,15 @@ def run(cure=None):
     x_test, y_test = make_test()
     x_val, y_val = x_test, y_test
     patience = None
+
+    if cure == "more_data":
+        x_more, y_more = fresh_samples(N_MORE - len(x), seed=2)
+        x = torch.cat([x, x_more])
+        y = torch.cat([y, y_more])
+    elif cure == "copies":
+        repeats = N_MORE // len(x)
+        x = x.repeat(repeats, 1)
+        y = y.repeat(repeats, 1)
 
     train_loader = DataLoader(TensorDataset(x, y), batch_size=len(x))
     val_loader = DataLoader(
@@ -74,7 +88,7 @@ def run(cure=None):
 
 def main():
     results = {}
-    for cure in [None]:
+    for cure in [None, "more_data", "copies"]:
         _, result = run(cure)
         name = result["cure"]
         results[name] = {

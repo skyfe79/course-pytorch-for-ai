@@ -1,0 +1,17 @@
+{
+  "config": {
+    "seed": 0,
+    "epochs": 1000,
+    "lr": 0.01,
+    "optimizer": "Adam",
+    "degree": 9,
+    "hidden": 256,
+    "noise": 0.3,
+    "n_train": 20,
+    "n_test": 200,
+    "device": "cpu"
+  },
+  "train_err": 2.6495422744687858e-08,
+  "test_err": 0.13350889086723328,
+  "epochs_run": 1000
+}

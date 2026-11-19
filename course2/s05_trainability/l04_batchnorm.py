@@ -45,8 +45,37 @@ def show_batch_statistics() -> nn.BatchNorm1d:
     return bn
 
 
+def compare_train_eval(bn: nn.BatchNorm1d) -> None:
+    bn.train()
+    for _ in range(20):
+        bn(torch.randn(64, 8, dtype=bn.running_mean.dtype) * 3 + 5)
+    x_new = torch.randn(5, 8, dtype=bn.running_mean.dtype) * 3 + 5
+    out_train = bn(x_new)
+    bn.eval()
+    out_eval = bn(x_new)
+
+    print("\nTrain and eval")
+    for name, output in (("train", out_train), ("eval", out_eval)):
+        print(
+            f"{name}  mean {output.mean().item():.4f}"
+            f"  std {output.std(unbiased=False).item():.4f}"
+        )
+    print(f"train matches eval: {torch.allclose(out_train, out_eval)}")
+    manual = (x_new - bn.running_mean) / torch.sqrt(bn.running_var + bn.eps)
+    print(
+        f"eval matches running statistics: {torch.allclose(out_eval, manual)}"
+    )
+    out_single = bn(x_new[:1])
+    print(f"eval batch 1 shape: {out_single.shape}")
+    print(
+        "eval batch 1 matches full batch: "
+        f"{torch.allclose(out_single, out_eval[:1])}"
+    )
+
+
 def main() -> None:
-    show_batch_statistics()
+    bn = show_batch_statistics()
+    compare_train_eval(bn)
 
 
 if __name__ == "__main__":

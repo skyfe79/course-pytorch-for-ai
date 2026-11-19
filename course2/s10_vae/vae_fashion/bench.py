@@ -3,6 +3,7 @@ import time
 
 import torch
 
+from common.device import get_device
 from s10_vae.vae_fashion.export import EXPORT_PATH, load_decoder
 
 
@@ -38,15 +39,31 @@ def main():
     repeats = min(args.repeats, 10) if args.quick else args.repeats
 
     decoder, export_config = load_decoder(EXPORT_PATH)
-    device = torch.device("cpu")
-    generator = torch.Generator(device="cpu").manual_seed(0)
-    z = torch.randn(
-        1, export_config["latent_dim"], generator=generator, device=device
+    devices = [torch.device("cpu")]
+    accelerator = get_device()
+    if accelerator.type != "cpu":
+        devices.append(accelerator)
+
+    torch.manual_seed(0)
+    rows = []
+    for device in devices:
+        decoder.to(device)
+        for batch_size in (1, 16, 64, 256):
+            z = torch.randn(
+                batch_size, export_config["latent_dim"], device=device
+            )
+            per_batch, per_sample = measure(decoder, z, device, repeats)
+            rows.append((str(device), batch_size, per_batch, per_sample))
+
+    print(
+        f"{'device':<8} {'batch_size':>10} "
+        f"{'ms/batch':>12} {'ms/sample':>12}"
     )
-    per_batch, per_sample = measure(decoder, z, device, repeats)
-    print(f"batch_size: {z.shape[0]}")
-    print(f"ms/batch: {per_batch * 1000:.3f}")
-    print(f"ms/sample: {per_sample * 1000:.3f}")
+    for device, batch_size, per_batch, per_sample in rows:
+        print(
+            f"{device:<8} {batch_size:>10} "
+            f"{per_batch * 1000:>12.3f} {per_sample * 1000:>12.3f}"
+        )
 
 
 if __name__ == "__main__":

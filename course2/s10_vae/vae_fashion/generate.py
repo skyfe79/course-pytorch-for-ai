@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import math
 from pathlib import Path
 
@@ -28,6 +29,10 @@ def save_grid(images, out_path):
     save_image(images, out_path, nrow=columns)
 
 
+def file_digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def main():
     args = parse_args()
     decoder, export_config = load_decoder(EXPORT_PATH)
@@ -41,6 +46,7 @@ def main():
     print(f"seed: {args.seed}")
     print(f"n: {args.n}")
     print(f"saved: {out_path}")
+    print(f"sha256: {file_digest(out_path)}")
 
 
 if __name__ == "__main__":

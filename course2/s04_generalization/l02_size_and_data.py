@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Subset
@@ -5,6 +8,7 @@ from torchvision import datasets
 from torchvision.transforms import v2
 
 from common.device import get_device
+from common.plotting import save_figure
 from common.seed import set_seed
 from common.train_loop import classification_step, fit
 
@@ -17,6 +21,8 @@ config = {
     "lr": 0.003,
     "optimizer": "Adam",
     "widths": [2, 8, 32, 128, 512],
+    "fixed_width": 512,
+    "train_sizes": [250, 500, 1000, 2000, 4000, 8000],
 }
 
 
@@ -82,6 +88,22 @@ def run_width_sweep(train_pool, val_loader, device):
     return results
 
 
+def run_size_sweep(train_pool, val_loader, device):
+    results = []
+    for train_size in config["train_sizes"]:
+        train_subset = Subset(train_pool, range(train_size))
+        row = train_once(
+            config["fixed_width"], train_subset, val_loader, device
+        )
+        results.append({
+            "train_size": train_size,
+            "train_loss": row["train_loss"],
+            "val_loss": row["val_loss"],
+            "gap": row["val_loss"] - row["train_loss"],
+        })
+    return results
+
+
 def print_table(results, column):
     print(f"{column:>10} {'train':>8} {'val':>8} {'gap':>8}")
     for row in results:
@@ -91,12 +113,42 @@ def print_table(results, column):
         )
 
 
+def plot_results(width_results, size_results):
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4), sharey=True)
+    panels = [
+        (width_results, "width", "model width (n=1000)"),
+        (size_results, "train_size", "train size (width=512)"),
+    ]
+    for ax, (results, column, title) in zip(axes, panels):
+        x = [row[column] for row in results]
+        train_loss = [row["train_loss"] for row in results]
+        val_loss = [row["val_loss"] for row in results]
+        ax.plot(x, train_loss, marker="o", label="train_loss")
+        ax.plot(x, val_loss, marker="o", label="val_loss")
+        ax.fill_between(x, train_loss, val_loss, alpha=0.2, label="gap")
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(x, labels=[f"{value}" for value in x])
+        ax.set_xlabel(column)
+        ax.set_title(title)
+        ax.legend()
+
+    axes[0].set_ylabel("loss")
+    fig.tight_layout()
+    output_path = save_figure(
+        fig, Path("outputs") / "s04_generalization" / "size_and_data.png"
+    )
+    print(output_path)
+
+
 def main():
     device = get_device()
     train_pool, val_subset = load_splits()
     val_loader = DataLoader(val_subset, batch_size=config["batch_size"])
     width_results = run_width_sweep(train_pool, val_loader, device)
     print_table(width_results, "width")
+    size_results = run_size_sweep(train_pool, val_loader, device)
+    print_table(size_results, "train_size")
+    plot_results(width_results, size_results)
 
 
 if __name__ == "__main__":

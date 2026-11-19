@@ -1,3 +1,5 @@
+import copy
+
 import torch
 import torch.nn.functional as F
 from tqdm import tqdm
@@ -14,6 +16,7 @@ def fit(
     best = float("inf")
     best_epoch = 0
     wait = 0
+    best_state = None
     for epoch in range(epochs):
         model.train()
         train_loss = 0.0
@@ -62,6 +65,8 @@ def fit(
             best = score
             best_epoch = epoch + 1
             wait = 0
+            if patience is not None:
+                best_state = copy.deepcopy(model.state_dict())
         else:
             wait += 1
         if patience is not None and wait >= patience:
@@ -71,6 +76,11 @@ def fit(
                 f"(best epoch {best_epoch}, {monitor} {best:.4f})"
             )
             break
+    if patience is not None and best_state is not None:
+        model.load_state_dict(best_state)
+        print(
+            f"restored weights from epoch {best_epoch} ({monitor} {best:.4f})"
+        )
     return history
 
 

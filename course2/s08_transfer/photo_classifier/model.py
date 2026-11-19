@@ -24,17 +24,40 @@ def trainable_parameters(model: nn.Module) -> list[nn.Parameter]:
     ]
 
 
+def unfreeze(
+    model: nn.Module,
+    prefixes: tuple[str, ...] = ("layer4",),
+) -> int:
+    count = 0
+    for name, parameter in model.named_parameters():
+        if name.startswith(prefixes):
+            parameter.requires_grad_(True)
+            count += parameter.numel()
+    return count
+
+
 def main() -> None:
     torch.manual_seed(0)
     model = build_model()
     trainable = sum(
         parameter.numel() for parameter in trainable_parameters(model)
     )
+    print(f"baseline trainable params: {trainable}")
+    unfrozen = unfreeze(model)
+    trainable = sum(
+        parameter.numel() for parameter in trainable_parameters(model)
+    )
     total = sum(parameter.numel() for parameter in model.parameters())
-    print(f"trainable params: {trainable} / total params: {total}")
-    for name, parameter in model.named_parameters():
-        if parameter.requires_grad:
-            print(f"trainable parameter: {name}")
+    print(f"layer4 unfrozen params: {unfrozen}")
+    print(f"unfreeze_layer4 trainable params: {trainable}")
+    print(f"total params: {total}")
+    names = [
+        name for name, parameter in model.named_parameters()
+        if parameter.requires_grad
+    ]
+    assert all(name.startswith(("layer4.", "fc.")) for name in names)
+    for name in names[:3] + names[-2:]:
+        print(f"trainable parameter: {name}")
 
     images = torch.randn(4, 3, 224, 224)
     model.eval()

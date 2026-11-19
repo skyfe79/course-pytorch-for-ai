@@ -9,6 +9,7 @@ from s10_vae.vae_fashion.config import (
     logits_shape,
     mu_shape,
 )
+from s10_vae.vae_fashion.model import VAE
 
 
 def reconstruction_per_sample(logits, target):
@@ -76,12 +77,45 @@ def check_vae_loss():
         assert loss.shape == torch.Size([])
 
 
+def make_vae_step_fn(beta=BETA):
+    def step_fn(model, batch, device):
+        images, _ = batch
+        images = images.to(device)
+        logits, mu, logvar = model(images)
+        loss, recon, kl = vae_loss(logits, images, mu, logvar, beta)
+        return loss, {"recon": recon.item(), "kl": kl.item()}
+
+    return step_fn
+
+
+def check_step_fn():
+    torch.manual_seed(SEED)
+    model = VAE()
+    batch = (
+        torch.rand(4, 1, 28, 28),
+        torch.zeros(4, dtype=torch.long),
+    )
+    device = "cpu"
+    with torch.inference_mode():
+        step_fn = make_vae_step_fn()
+        loss, metrics = step_fn(model, batch, device)
+        print(f"step loss {loss.item():.4f}")
+        print(f"metrics recon {metrics['recon']:.4f}")
+        print(f"metrics kl {metrics['kl']:.4f}")
+        torch.testing.assert_close(
+            loss, torch.tensor(metrics["recon"] + BETA * metrics["kl"])
+        )
+        print("step_fn contract OK.")
+
+
 def main():
     check_kl()
     print()
     check_reconstruction()
     print()
     check_vae_loss()
+    print()
+    check_step_fn()
 
 
 if __name__ == "__main__":

@@ -1,6 +1,15 @@
 import csv
+from pathlib import Path
 
 import matplotlib.pyplot as plt
+
+
+def save_figure(fig, out_path):
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
 
 
 def plot_run(run_dir, keys=("train_loss", "val_loss"), ax=None):

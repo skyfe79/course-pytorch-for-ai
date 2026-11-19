@@ -73,9 +73,43 @@ def compare_train_eval(bn: nn.BatchNorm1d) -> None:
     )
 
 
+def show_small_batch_instability() -> None:
+    print("\nBatch mean variability")
+    for batch_size in (2, 8, 64, 512):
+        means = torch.stack(
+            [
+                (torch.randn(batch_size, 8) * 3 + 5).mean(dim=0)
+                for _ in range(200)
+            ]
+        )
+        print(
+            f"batch {batch_size:3d}"
+            f"  mean std {means.std(dim=0).mean().item():.4f}"
+        )
+
+    print("\nTrain batch 1")
+    bn = nn.BatchNorm1d(8)
+    bn.train()
+    try:
+        bn(torch.randn(1, 8))
+    except ValueError as error:
+        print(str(error).splitlines()[0])
+
+    print("\nBatch companions")
+    sample = torch.full((1, 8), 5.0)
+    batch_low = torch.cat((sample, torch.full((1, 8), 2.0)), dim=0)
+    batch_high = torch.cat((sample, torch.full((1, 8), 8.0)), dim=0)
+    out_low = bn(batch_low)[0]
+    out_high = bn(batch_high)[0]
+    print("sample with 2: " + " ".join(f"{v:.4f}" for v in out_low))
+    print("sample with 8: " + " ".join(f"{v:.4f}" for v in out_high))
+    print(f"same sample matches: {torch.allclose(out_low, out_high)}")
+
+
 def main() -> None:
     bn = show_batch_statistics()
     compare_train_eval(bn)
+    show_small_batch_instability()
 
 
 if __name__ == "__main__":

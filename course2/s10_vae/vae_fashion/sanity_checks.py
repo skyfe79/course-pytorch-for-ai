@@ -1,7 +1,9 @@
 import torch
 
-from s10_vae.vae_fashion.config import SEED, logits_shape, mu_shape
+from s10_vae.vae_fashion.config import BETA, SEED, logits_shape, mu_shape
+from s10_vae.vae_fashion.loss import vae_loss
 from s10_vae.vae_fashion.model import VAE
+from s10_vae.vae_fashion.train import build_loaders
 
 
 def check_shapes(model, x):
@@ -48,12 +50,50 @@ def check_shapes(model, x):
     )
 
 
+def load_batch(size):
+    train_loader, _ = build_loaders(quick=True)
+    images, _ = next(iter(train_loader))
+    return images[:size]
+
+
+def initial_loss(model, x):
+    with torch.inference_mode():
+        logits, mu, logvar = model(x)
+        return vae_loss(logits, x, mu, logvar, BETA)
+
+
+def check_initial_loss(model):
+    images = load_batch(64)
+    losses = []
+    print(f"{'batch':>5}  {'loss':>10}  {'recon':>10}  {'kl':>10}")
+    for batch_size in (8, 64):
+        torch.manual_seed(SEED)
+        loss, recon, kl = initial_loss(model, images[:batch_size])
+        assert torch.isfinite(loss), (
+            f"initial loss for batch {batch_size} is not finite: "
+            "check logvar and exp in the model"
+        )
+        losses.append(loss.item())
+        print(
+            f"{batch_size:>5}  {loss.item():>10.4f}  "
+            f"{recon.item():>10.4f}  {kl.item():>10.4f}"
+        )
+    ratio = losses[1] / losses[0]
+    assert 0.5 <= ratio <= 2.0, (
+        f"batch 64 / batch 8 loss ratio is {ratio:.4f}: "
+        "batch-size division may be missing"
+    )
+    print("initial loss is finite and does not scale with batch size")
+
+
 def main():
     torch.manual_seed(SEED)
     device = "cpu"
     model = VAE().to(device)
     x = torch.zeros(8, 1, 28, 28, device=device)
     check_shapes(model, x)
+    print()
+    check_initial_loss(model)
 
 
 if __name__ == "__main__":

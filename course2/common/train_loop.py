@@ -1,0 +1,65 @@
+import torch
+import torch.nn.functional as F
+from tqdm import tqdm
+
+from common.run_log import append_log
+
+
+def fit(
+    model, train_loader, val_loader, optimizer, step_fn, *,
+    scheduler=None, epochs=1, device="cpu", run_dir=None,
+):
+    history = []
+    for epoch in range(epochs):
+        model.train()
+        train_loss = 0.0
+        train_metrics = {}
+        train_count = 0
+        bar = tqdm(train_loader, desc=f"epoch {epoch + 1}/{epochs}")
+        for batch in bar:
+            loss, metrics = step_fn(model, batch, device)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            if scheduler is not None:
+                scheduler.step()
+
+            n = batch[0].shape[0]
+            train_loss += loss.item() * n
+            for key, value in metrics.items():
+                train_metrics[key] = train_metrics.get(key, 0.0) + value * n
+            train_count += n
+            bar.set_postfix(loss=f"{loss.item():.4f}")
+
+        model.eval()
+        val_loss = 0.0
+        val_metrics = {}
+        val_count = 0
+        with torch.inference_mode():
+            for batch in val_loader:
+                loss, metrics = step_fn(model, batch, device)
+                n = batch[0].shape[0]
+                val_loss += loss.item() * n
+                for key, value in metrics.items():
+                    val_metrics[key] = val_metrics.get(key, 0.0) + value * n
+                val_count += n
+
+        row = {"epoch": epoch + 1, "train_loss": round(train_loss / train_count, 4)}
+        for key, value in train_metrics.items():
+            row[f"train_{key}"] = round(value / train_count, 4)
+        row["val_loss"] = round(val_loss / val_count, 4)
+        for key, value in val_metrics.items():
+            row[f"val_{key}"] = round(value / val_count, 4)
+        if run_dir is not None:
+            append_log(run_dir, row)
+        history.append(row)
+    return history
+
+
+def classification_step(model, batch, device):
+    images, labels = batch
+    images, labels = images.to(device), labels.to(device)
+    logits = model(images)
+    loss = F.cross_entropy(logits, labels)
+    acc = (logits.argmax(dim=1) == labels).float().mean().item()
+    return loss, {"acc": acc}

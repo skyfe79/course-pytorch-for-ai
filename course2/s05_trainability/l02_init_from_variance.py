@@ -51,6 +51,20 @@ def init_normal(
                 m.bias.zero_()
 
 
+def init_with_nn_init(model: nn.Module, kind: str) -> None:
+    for m in model.modules():
+        if isinstance(m, nn.Linear):
+            if kind == "xavier":
+                nn.init.xavier_normal_(m.weight)
+            elif kind == "he":
+                nn.init.kaiming_normal_(
+                    m.weight, mode="fan_in", nonlinearity="relu"
+                )
+            else:
+                raise ValueError(f"Unknown init kind: {kind}")
+            nn.init.zeros_(m.bias)
+
+
 def layer_variances(model: nn.Sequential, x: torch.Tensor) -> list[float]:
     variances = []
     with torch.no_grad():
@@ -90,6 +104,31 @@ def main() -> None:
             model = build_mlp(depth, width, activation)
             init_normal(model, std_fn)
             print_variance_row(init_name, layer_variances(model, x))
+
+    print("\nnn.init (xavier: tanh, he: relu)")
+    for kind, activation in (("xavier", nn.Tanh), ("he", nn.ReLU)):
+        set_seed(0)
+        model = build_mlp(depth, width, activation)
+        init_with_nn_init(model, kind)
+        first_linear = model[0]
+        expected = INIT_STDS[kind](first_linear)
+        print(
+            f"{kind:<7} measured std {first_linear.weight.std().item():.4f}"
+            f"  expected {expected:.4f}"
+        )
+        print_variance_header()
+        print_variance_row(kind, layer_variances(model, x))
+
+    set_seed(0)
+    model = build_mlp(depth, width, nn.ReLU)
+    first_linear = model[0]
+    print("\ndefault nn.Linear (relu)")
+    print(
+        f"default measured std {first_linear.weight.std().item():.4f}"
+        f"  he expected {he_std(first_linear):.4f}"
+    )
+    print_variance_header()
+    print_variance_row("default", layer_variances(model, x))
 
 
 if __name__ == "__main__":

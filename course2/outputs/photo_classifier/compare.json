@@ -1,0 +1,51 @@
+{
+  "seed": 0,
+  "checkpoints": {
+    "baseline": {
+      "val_accuracy": 0.9,
+      "test_accuracy": 0.9666666666666667,
+      "test_correct": 29,
+      "test_total": 30,
+      "per_class": {
+        "cup": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "plant": {
+          "correct": 9,
+          "total": 10,
+          "accuracy": 0.9
+        },
+        "shoe": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "unfreeze_layer4": {
+      "val_accuracy": 0.9333333333333333,
+      "test_accuracy": 0.9,
+      "test_correct": 27,
+      "test_total": 30,
+      "per_class": {
+        "cup": {
+          "correct": 7,
+          "total": 10,
+          "accuracy": 0.7
+        },
+        "plant": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "shoe": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        }
+      }
+    }
+  }
+}

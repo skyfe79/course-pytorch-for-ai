@@ -21,8 +21,15 @@ def show_parameter_counts():
     print(f"{loss_fn(pred, target)=}")
 
 
+def show_shared_base():
+    for cls in (nn.Linear, nn.ReLU, nn.MSELoss, nn.Sequential):
+        print(f"{cls.__name__=}, {issubclass(cls, nn.Module)=}")
+
+
 def main():
     show_parameter_counts()
+    print()
+    show_shared_base()
 
 
 if __name__ == "__main__":

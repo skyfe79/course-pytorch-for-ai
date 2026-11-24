@@ -22,6 +22,17 @@ def main():
     full_loss = loss_fn(model(x), y).item()
     print(f"before: {full_loss=:.4f}")
 
+    for epoch in range(1, 21):
+        for xb, yb in loader:
+            pred = model(xb)
+            loss = loss_fn(pred, yb)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        if epoch in (1, 2, 3, 5, 10, 20):
+            full_loss = loss_fn(model(x), y).item()
+            print(f"{epoch=}, {full_loss=:.4f}")
+
 
 if __name__ == "__main__":
     main()

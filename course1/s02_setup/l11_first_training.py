@@ -33,6 +33,11 @@ def main():
             full_loss = loss_fn(model(x), y).item()
             print(f"{epoch=}, {full_loss=:.4f}")
 
+    print(f"after: {model.weight.item()=:.4f}")
+    print(f"after: {model.bias.item()=:.4f}")
+    new_x = torch.tensor([[0.5]])
+    print(f"{model(new_x).item()=:.4f}")
+
 
 if __name__ == "__main__":
     main()

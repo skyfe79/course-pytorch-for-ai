@@ -1,6 +1,8 @@
 import numpy as np
 import torch
 
+from common.device import get_device
+
 
 def same_calculation():
     a = np.array([1.0, 2.0, 3.0])
@@ -11,8 +13,19 @@ def same_calculation():
     print(f"{t * 2 + 1=}")
 
 
+def calculate_on_device():
+    device = get_device()
+    t = torch.tensor([1.0, 2.0, 3.0])
+    moved = t.to(device)
+    print(f"{t.device=}")
+    print(f"{moved.device=}")
+    print(f"{moved * 2 + 1=}")
+
+
 def main():
     same_calculation()
+    print()
+    calculate_on_device()
 
 
 if __name__ == "__main__":

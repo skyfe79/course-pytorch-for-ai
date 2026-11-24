@@ -1,5 +1,6 @@
 import torch
 from torch import nn
+from torch.utils.data import TensorDataset
 
 
 def check_linear_shape():
@@ -15,8 +16,23 @@ def check_linear_shape():
         print(f"{error=}")
 
 
+def check_dataset_sizes():
+    x = torch.randn(100, 1)
+    y = torch.randn(100)
+    print(f"{x.shape=}")
+    print(f"{y.shape=}")
+    dataset = TensorDataset(x, y)
+    print(f"{len(dataset)=}")
+    try:
+        TensorDataset(x, y[:99])
+    except AssertionError as error:
+        print(f"{error=}")
+
+
 def main():
     check_linear_shape()
+    print()
+    check_dataset_sizes()
 
 
 if __name__ == "__main__":

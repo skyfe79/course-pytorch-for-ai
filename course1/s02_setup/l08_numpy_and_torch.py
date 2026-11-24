@@ -22,10 +22,22 @@ def calculate_on_device():
     print(f"{moved * 2 + 1=}")
 
 
+def record_and_differentiate():
+    x = torch.tensor(3.0, requires_grad=True)
+    y = x ** 2
+    print(f"{y=}")
+    print(f"{x.grad=}")
+    y.backward()
+    print(f"{x.grad=}")
+    print(f"{2 * x.item()=}")
+
+
 def main():
     same_calculation()
     print()
     calculate_on_device()
+    print()
+    record_and_differentiate()
 
 
 if __name__ == "__main__":

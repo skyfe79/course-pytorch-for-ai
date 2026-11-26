@@ -1,0 +1,8 @@
+input:  torch.Size([2, 5, 3])
+output: torch.Size([2, 5, 4])
+h_n:    torch.Size([1, 2, 4])
+c_n:    torch.Size([1, 2, 4])
+num_layers=2
+output: torch.Size([2, 5, 4])
+h_n:    torch.Size([2, 2, 4])
+c_n:    torch.Size([2, 2, 4])

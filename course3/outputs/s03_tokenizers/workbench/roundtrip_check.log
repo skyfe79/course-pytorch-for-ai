@@ -2,3 +2,6 @@ $ uv run python -m s03_tokenizers.workbench.roundtrip_check
 en_char: checked=3, ok; sample='Good morrow, neighbour Baptista.'
 ko_syllable: checked=3, ok, NFD -> NFC ok; sample='결혼하고 애낳고 2년만에 극장가서 본 영화 - 짜증 지대루 났던 영화.'
 ko_jamo: checked=3, ok, NFD -> NFC ok; sample='결혼하고 애낳고 2년만에 극장가서 본 영화 - 짜증 지대루 났던 영화.'
+en_char: emoji=😀, ids=[1], decoded=<UNK>
+ko_syllable: emoji=😀, ids=[1], decoded=<UNK>
+ko_jamo: emoji=😀, ids=[1], decoded=<UNK>

@@ -50,9 +50,20 @@ def check_roundtrip(tokenizers):
         )
 
 
+def check_unknown(tokenizers):
+    emoji = "😀"
+    for name, tok in tokenizers.items():
+        assert all(unit not in tok.stoi for unit in tok.units(emoji))
+        ids = tok.encode(emoji)
+        assert ids == [tok.unk_id]
+        assert tok.decode(ids) == "<UNK>"
+        print(f"{name}: emoji={emoji}, ids={ids}, decoded={tok.decode(ids)}")
+
+
 def main():
     tokenizers = load_tokenizers()
     check_roundtrip(tokenizers)
+    check_unknown(tokenizers)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+$ uv run python -m s05_lm.l03_bigram_counts
+Count table shape: (65, 65)
+Total counted pairs: 1003853
+len(train ids) - 1: 1003853
+Counted pairs equal len(train ids) - 1: True
+Possible pairs: 4225
+Non-zero cells: 1380
+Zero cells: 2845
+Top 5 pairs:
+  'e' -> ' ': 25010
+  ' ' -> 't': 21591
+  't' -> 'h': 20592
+  'h' -> 'e': 16418
+  't' -> ' ': 14879
+Non-zero counts after 'q':
+  'q' -> 'u': 563

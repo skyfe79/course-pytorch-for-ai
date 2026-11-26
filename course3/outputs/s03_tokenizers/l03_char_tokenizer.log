@@ -1,0 +1,25 @@
+$ uv run python -m s03_tokenizers.l03_char_tokenizer
+
+Tiny Shakespeare train vocabulary size: 65
+'\n' -> 0
+' ' -> 1
+'!' -> 2
+'$' -> 3
+'&' -> 4
+"'" -> 5
+',' -> 6
+'-' -> 7
+'.' -> 8
+'3' -> 9
+
+NSMC train vocabulary size: 2,942
+' ' -> 0
+'!' -> 1
+'"' -> 2
+'#' -> 3
+'$' -> 4
+'%' -> 5
+'&' -> 6
+"'" -> 7
+'(' -> 8
+')' -> 9

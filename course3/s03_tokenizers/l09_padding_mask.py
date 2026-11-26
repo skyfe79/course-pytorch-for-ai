@@ -2,6 +2,8 @@ import csv
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
+from torch import nn
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader, Dataset
 
@@ -97,12 +99,71 @@ def loader_demo(stoi):
     print(lengths)
 
 
+def mask_mean_demo(batch, V, pad_id):
+    mask = batch != pad_id
+    print("\nPart C: boolean mask + mean")
+    print("Mask (True = real token):")
+    print(mask)
+    print("Token counts:")
+    print(mask.sum(1))
+    d = 4
+    embedding = nn.Embedding(V, d, padding_idx=pad_id)
+    emb = embedding(batch)
+    naive_mean = emb.mean(1)
+    masked_mean = (emb * mask[..., None]).sum(1) / mask.sum(1, keepdim=True)
+    print("PAD embedding row:")
+    print(embedding.weight[pad_id])
+    pad_is_zero = torch.all(embedding.weight[pad_id] == 0).item()
+    print(f"PAD row all zeros: {pad_is_zero}")
+    print("Naive mean:")
+    print(naive_mean)
+    print("Masked mean:")
+    print(masked_mean)
+    shortest = mask.sum(1).argmin().item()
+    unpadded_ids = batch[shortest][mask[shortest]]
+    unpadded_mean = embedding(unpadded_ids).mean(0)
+    masked_matches = torch.allclose(masked_mean[shortest], unpadded_mean)
+    naive_matches = torch.allclose(naive_mean[shortest], unpadded_mean)
+    print(f"Shortest masked == unpadded: {masked_matches}")
+    print(f"Shortest naive == unpadded: {naive_matches}")
+    return emb
+
+
+def masked_loss_demo(batch, emb, V, pad_id):
+    head = nn.Linear(emb.shape[-1], V)
+    logits = head(emb)
+    targets = torch.full_like(batch, pad_id)
+    targets[:, :-1] = batch[:, 1:]
+    counted_loss = F.cross_entropy(logits.view(-1, V), targets.view(-1))
+    ignored_loss = F.cross_entropy(
+        logits.view(-1, V), targets.view(-1), ignore_index=pad_id
+    )
+    per_position = F.cross_entropy(
+        logits.view(-1, V), targets.view(-1), reduction="none"
+    ).view_as(targets)
+    target_mask = targets != pad_id
+    manual_loss = per_position[target_mask].mean()
+    print("\nPart D: next-character loss")
+    print(f"Logits shape: {logits.shape}")
+    print("Targets:")
+    print(targets)
+    print(f"Loss (PAD counted): {counted_loss.item():.4f}")
+    print(f"Loss (PAD ignored): {ignored_loss.item():.4f}")
+    print(f"Manual masked loss: {manual_loss.item():.4f}")
+    matches = torch.allclose(ignored_loss, manual_loss)
+    print(f"Ignored loss == manual masked loss: {matches}")
+    print(f"All target positions: {targets.numel()}")
+    print(f"Non-PAD target positions: {target_mask.sum().item()}")
+
+
 def main():
     set_seed(0)
     torch.set_printoptions(precision=4)
     stoi, itos = build_nsmc_vocab()
     batch, pad_id = pad_demo(stoi)
     loader_demo(stoi)
+    emb = mask_mean_demo(batch, len(itos), pad_id)
+    masked_loss_demo(batch, emb, len(itos), pad_id)
 
 
 if __name__ == "__main__":

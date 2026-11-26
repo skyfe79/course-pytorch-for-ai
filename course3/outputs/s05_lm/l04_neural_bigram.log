@@ -1,0 +1,35 @@
+$ uv run python -m s05_lm.l04_neural_bigram
+Full vocabulary size: 69
+Train tokens: 1003854, val tokens: 111540
+Input shape: (2, 8)
+Output logits shape: (2, 8, 69)
+Output row equals embedding row for ID 22: True
+Initial cross entropy: 4.2341
+Uniform loss (ln V = ln 69): 4.2341
+
+Training on random pairs:
+Step    1: batch cross entropy = 4.2341
+Step  250: batch cross entropy = 2.4917
+Step  500: batch cross entropy = 2.4427
+Step  750: batch cross entropy = 2.4627
+Step 1000: batch cross entropy = 2.4644
+Step 1250: batch cross entropy = 2.4440
+Step 1500: batch cross entropy = 2.4686
+Step 1750: batch cross entropy = 2.4512
+Step 2000: batch cross entropy = 2.4482
+
+Probability table comparison (count alpha=1.0):
+Learned full table shape: (69, 69)
+Character block shape: (65, 65)
+Max special-token mass over character rows: 0.006153
+Max absolute character-block difference: 0.865094
+Mean absolute character-block difference: 0.002789
+Largest gap: '$' -> 'l', learned 0.8954, count 0.0303
+Times '$' appears as previous char: 1
+Top 3 after 't' (learned): 'h': 0.3459, ' ': 0.2476, 'o': 0.0895
+Top 3 after 't' (count): 'h': 0.3407, ' ': 0.2462, 'o': 0.0882
+
+Mean next-token losses:
+  Stream   Learned CE    Count NLL
+   Train       2.4546       2.4546
+     Val       2.4859       2.4819

@@ -1,6 +1,7 @@
 import math
 
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 
 from common.device import get_device
@@ -49,11 +50,49 @@ def compare_with_sdpa():
         print(f"AssertionError: {str(error).splitlines()[0]}")
 
 
+def compare_masks():
+    set_seed(1337)
+    T, E = 3, 4
+    mask = torch.tensor(
+        [[True, False, False], [True, True, False], [False, True, True]]
+    )
+    print(f"mask:\n{mask.int()}")
+    mha = nn.MultiheadAttention(E, num_heads=1, batch_first=True)
+    x = torch.randn(1, T, E)
+    with torch.no_grad():
+        w_q, w_k, w_v = mha.in_proj_weight.chunk(3)
+        b_q, b_k, b_v = mha.in_proj_bias.chunk(3)
+        q = F.linear(x, w_q, b_q)
+        k = F.linear(x, w_k, b_k)
+        v = F.linear(x, w_v, b_v)
+        out_sdpa = mha.out_proj(
+            F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        )
+        out_mha, weights = mha(x, x, x, attn_mask=mask, need_weights=True)
+        out_mha_fixed, weights_fixed = mha(
+            x, x, x, attn_mask=~mask, need_weights=True
+        )
+        same_mask = torch.allclose(out_sdpa, out_mha, atol=1e-6)
+        fixed_mask = torch.allclose(out_sdpa, out_mha_fixed, atol=1e-6)
+        diff = (out_sdpa - out_mha).abs().max().item()
+        diff_fixed = (out_sdpa - out_mha_fixed).abs().max().item()
+        print(f"same mask match: {same_mask}, max abs diff: {diff:.8e}")
+        print(
+            f"inverted mask match: {fixed_mask}, "
+            f"max abs diff: {diff_fixed:.8e}"
+        )
+        print(f"MHA weights with mask:\n{weights[0]}")
+        print(f"MHA weights with ~mask:\n{weights_fixed[0]}")
+
+
 def main():
     set_seed(1337)
     torch.set_printoptions(precision=4, linewidth=100, sci_mode=False)
     print("== same inputs, dropout off ==")
     compare_with_sdpa()
+    print()
+    print("== boolean mask meanings ==")
+    compare_masks()
 
 
 if __name__ == "__main__":

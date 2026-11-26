@@ -1,0 +1,11 @@
+$ uv run python -m s04_sentiment.l03_rnn_loop
+nn.RNN weight_ih_l0: (3, 4)
+nn.RNN weight_hh_l0: (3, 3)
+nn.RNN bias_ih_l0: (3,)
+nn.RNN bias_hh_l0: (3,)
+RNNCell W_x: (4, 3)
+RNNCell W_h: (3, 3)
+RNNCell b: (3,)
+RNNCell h_last[0]: [0.1926, 0.5872, 0.8277]
+nn.RNN h_last[0]: [0.1926, 0.5872, 0.8277]
+Both assert_close checks passed

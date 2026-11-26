@@ -1,0 +1,18 @@
+$ uv run python -m s07_gpt.l06_mlp
+d_model: 192, n_heads: 6
+MLP width: 192 -> 768 -> 192
+Attention parameters: 148224
+MLP parameters: 295872
+Attention weights (4*d*d): 147456
+MLP weights (8*d*d): 294912
+Attention biases: 768
+MLP biases: 960
+MLP weight share (of 12*d*d): 0.6667
+MLP parameter share (with biases): 0.6662
+
+     x         GELU   GELU slope         ReLU   ReLU slope
+  -1.0      -0.1587      -0.0833       0.0000       0.0000
+   0.0       0.0000       0.5000       0.0000       0.0000
+   0.5       0.3457       0.8675       0.5000       1.0000
+
+Saved figure: outputs/s07_gpt/l06_mlp.png

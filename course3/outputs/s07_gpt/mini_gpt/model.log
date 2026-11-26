@@ -1,0 +1,5 @@
+input shape: (4, 16)
+logits shape: (4, 16, 69)
+parameters: 2,731,968
+tied: True
+ValueError: sequence length 257 exceeds block_size 256

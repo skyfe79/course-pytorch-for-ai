@@ -3,3 +3,12 @@ vocab_size: 69, d_model: 192
 tok_emb.weight shape: (69, 192)
 lm_head.weight shape: (69, 192)
 logits shape: (2, 8, 69)
+
+same object: True
+same data_ptr: True
+tied weights check passed
+
+tied parameters: 13248
+untied parameters: 26496
+saved: 13248 (vocab_size * d_model = 13248)
+parameter count check passed

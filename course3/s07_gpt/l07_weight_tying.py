@@ -16,6 +16,34 @@ class TinyLM(nn.Module):
         return self.lm_head(self.tok_emb(idx))
 
 
+def count_params(model):
+    return sum(p.numel() for p in model.parameters())
+
+
+def check_tied_weights(model):
+    assert model.lm_head.weight is model.tok_emb.weight
+    assert model.lm_head.weight.data_ptr() == model.tok_emb.weight.data_ptr()
+    print(f"same object: {model.lm_head.weight is model.tok_emb.weight}")
+    print(
+        "same data_ptr: "
+        f"{model.lm_head.weight.data_ptr() == model.tok_emb.weight.data_ptr()}"
+    )
+    print("tied weights check passed")
+
+
+def check_tied_param_count(vocab_size, d_model):
+    tied = TinyLM(vocab_size, d_model, tie=True)
+    untied = TinyLM(vocab_size, d_model, tie=False)
+    tied_n = count_params(tied)
+    untied_n = count_params(untied)
+    saved = untied_n - tied_n
+    assert saved == vocab_size * d_model
+    print(f"tied parameters: {tied_n}")
+    print(f"untied parameters: {untied_n}")
+    print(f"saved: {saved} (vocab_size * d_model = {vocab_size * d_model})")
+    print("parameter count check passed")
+
+
 def main():
     set_seed(1337)
     vocab_size = 69
@@ -27,6 +55,10 @@ def main():
     idx = torch.randint(0, vocab_size, (2, 8))
     logits = model(idx)
     print(f"logits shape: {tuple(logits.shape)}")
+    print()
+    check_tied_weights(model)
+    print()
+    check_tied_param_count(vocab_size, d_model)
 
 
 if __name__ == "__main__":

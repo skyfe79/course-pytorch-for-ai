@@ -5,7 +5,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from common.seed import set_seed
-from s07_gpt.mini_gpt.config import make_config
+from s05_lm.lm_harness.lm_tools import get_batch
+from s05_lm.lm_harness.streams import load_stream
+from s07_gpt.mini_gpt.config import TrainConfig, make_config
 
 
 class CausalSelfAttention(nn.Module):
@@ -121,12 +123,37 @@ def check_shapes(model, config):
         print(f"ValueError: {error}")
 
 
+def check_initial_loss(model, config):
+    _, val, _ = load_stream("en_char", "val")
+    generator = torch.Generator().manual_seed(0)
+    x, y = get_batch(
+        val, TrainConfig().batch_size, config.block_size, generator
+    )
+    with torch.no_grad():
+        logits = model(x)
+    V = config.vocab_size
+    loss = F.cross_entropy(logits.view(-1, V), y.view(-1))
+    mean_max_prob = logits.softmax(dim=-1).max(dim=-1).values.mean()
+    print(f"initial loss: {loss:.4f}")
+    print(f"ln(V) = ln({V}): {math.log(V):.4f}")
+    print(f"loss - ln(V): {loss - math.log(V):+.4f}")
+    print(f"logits std: {logits.std():.4f}")
+    print(
+        f"mean max prob: {mean_max_prob:.4f} "
+        f"(uniform 1/V: {1 / V:.4f})"
+    )
+    assert abs(loss - math.log(V)) < 0.1
+    print("initial loss check passed")
+
+
 def main():
     set_seed(1337)
     config = make_config()
     model = GPT(config)
     model.eval()
     check_shapes(model, config)
+    print()
+    check_initial_loss(model, config)
 
 
 if __name__ == "__main__":

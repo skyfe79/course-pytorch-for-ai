@@ -3,3 +3,10 @@ logits shape: (4, 16, 69)
 parameters: 2,731,968
 tied: True
 ValueError: sequence length 257 exceeds block_size 256
+
+initial loss: 4.2597
+ln(V) = ln(69): 4.2341
+loss - ln(V): +0.0256
+logits std: 0.3081
+mean max prob: 0.0440 (uniform 1/V: 0.0145)
+initial loss check passed

@@ -33,3 +33,12 @@ NSMC sentence: 정말 재밌다
 Encoded: [2186, 1302, 0, 2155, 1417, 920]
 Decoded: 정말 재밌다
 Round trip matches: True
+
+NSMC JSON first 60 characters: [" ", "!", "\"", "#", "$", "%", "&", "'", "(", ")", "*", "+"
+NSMC JSON Hangul: 가", "각", "간", "갅", "갇", "갈", "갉", "감", "갑", "값", "갓", "갔", "
+
+Tiny Shakespeare loaded itos matches: True
+Tiny Shakespeare loaded stoi matches: True
+
+NSMC loaded itos matches: True
+NSMC loaded stoi matches: True

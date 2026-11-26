@@ -1,4 +1,5 @@
 import csv
+import json
 from pathlib import Path
 
 
@@ -29,6 +30,20 @@ def decode(ids, itos):
     return "".join(itos[i] for i in ids)
 
 
+def save_vocab(itos, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(itos, f, ensure_ascii=False)
+
+
+def load_vocab(path):
+    with Path(path).open(encoding="utf-8") as f:
+        itos = json.load(f)
+    stoi = {ch: i for i, ch in enumerate(itos)}
+    return stoi, itos
+
+
 def main():
     shakespeare_train_text = load_shakespeare_text("train")
     nsmc_train_text = "".join(load_nsmc_reviews("train"))
@@ -52,6 +67,24 @@ def main():
         print(f"Encoded: {ids}")
         print(f"Decoded: {decoded}")
         print(f"Round trip matches: {decoded == sentence}")
+
+    output_dir = Path("outputs/s03_tokenizers")
+    paths = [
+        output_dir / "l03_shakespeare_vocab.json",
+        output_dir / "l03_nsmc_vocab.json",
+    ]
+    for (_, _, itos), path in zip(corpora, paths):
+        save_vocab(itos, path)
+
+    raw_text = paths[1].read_text(encoding="utf-8")
+    print(f"\nNSMC JSON first 60 characters: {raw_text[:60]}")
+    hangul_start = raw_text.index("가")
+    print(f"NSMC JSON Hangul: {raw_text[hangul_start:hangul_start + 60]}")
+
+    for (name, stoi, itos), path in zip(corpora, paths):
+        loaded_stoi, loaded_itos = load_vocab(path)
+        print(f"\n{name} loaded itos matches: {loaded_itos == itos}")
+        print(f"{name} loaded stoi matches: {loaded_stoi == stoi}")
 
 
 if __name__ == "__main__":

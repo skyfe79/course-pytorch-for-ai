@@ -10,3 +10,22 @@ Small stream:
   Largest possible start: 11
   Last y token index at that start: 19
   randint upper bound (exclusive): 12
+
+NSMC review stream:
+  Reviews: 135032
+  Stream length: 5023640
+  BOS count: 135032
+  EOS count: 135032
+  First three wrapped reviews:
+    <BOS>9가지의 의미를 다 알아야 하는 이 불편함...국내 개봉작이니. 원작을 보아야 하는 의무감이 생김.<EOS>
+    <BOS>참나! 어이없네! 내 평점은 평점이 아닌가보네? 누가 지웠어? 재수없는X에 생긴 것도 올챙이... 앞부분 조금만 봐봐도 졸 재미 없다는 건 다아는 사실인데 아주 알바들 많이 풀었어? 이걸 영화라고 보고 있으면 시간이 아깝다! 또 댓글 지워봐?<EOS>
+    <BOS>한낮에 슈퍼액션보면서 펑펑우네요...이런 좋은영화가 있는지 왜 이제 알았을까요...<EOS>
+  x shape: (8, 32), y shape: (8, 32)
+  First row crossing a review boundary (row 0):
+    도 아깝다.<EOS><BOS>코믹만 하는게 아니란걸 보여줬다. 임창정<EOS><BOS>
+  Through EOS (end of the previous review):
+    도 아깝다.<EOS>
+  From BOS (start of the next review):
+    <BOS>코믹만 하는게 아니란걸 보여줬다. 임창정<EOS><BOS>
+  Rows crossing at least one review boundary: 6/8
+  Row 0: y is x shifted one position left: True

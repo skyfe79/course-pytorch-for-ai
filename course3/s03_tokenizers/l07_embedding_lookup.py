@@ -1,4 +1,5 @@
 import torch
+import torch.nn.functional as F
 from torch import nn
 
 from common.seed import set_seed
@@ -27,6 +28,15 @@ def main():
         torch.equal(out, emb.weight[ids]),
     )
     print(f"Repeated ID returns the same row: {torch.equal(out[0], out[2])}")
+
+    oh = F.one_hot(ids, V).float()
+    print(f"One-hot shape: {oh.shape}")
+    print("One-hot tensor:")
+    print(oh)
+
+    via_matmul = oh @ emb.weight
+    torch.testing.assert_close(via_matmul, emb(ids))
+    print("assert_close passed: one-hot @ weight == emb(ids)")
 
 
 if __name__ == "__main__":

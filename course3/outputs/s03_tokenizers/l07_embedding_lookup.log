@@ -16,3 +16,9 @@ tensor([[ 0.1665,  0.8744, -0.1435, -0.1116],
         [ 0.1665,  0.8744, -0.1435, -0.1116]])
 Lookup equals indexed weight rows: True
 Repeated ID returns the same row: True
+One-hot shape: torch.Size([3, 6])
+One-hot tensor:
+tensor([[0., 0., 0., 1., 0., 0.],
+        [1., 0., 0., 0., 0., 0.],
+        [0., 0., 0., 1., 0., 0.]])
+assert_close passed: one-hot @ weight == emb(ids)

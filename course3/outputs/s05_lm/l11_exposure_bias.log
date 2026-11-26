@@ -1,0 +1,54 @@
+$ uv run python -m s05_lm.l11_exposure_bias
+Vocabulary size: 69
+Train tokens: 1003854, val tokens: 111540
+Step   1: train batch cross entropy = 4.2343
+Step 100: train batch cross entropy = 2.5951
+Step 200: train batch cross entropy = 2.4783
+Step 300: train batch cross entropy = 2.5292
+Step 400: train batch cross entropy = 2.4266
+
+Validation x: (512, 32), y: (512, 32)
+Generated tokens: (512, 33)
+True-prefix loss shape: (512, 32)
+Generated-prefix loss shape: (512, 32)
+Mean true-prefix cross entropy: 2.4899
+Mean generated-prefix cross entropy: 2.5736
+
+Position    True prefix   Generated prefix
+       1         2.5112             2.5461
+       2         2.4868             2.4988
+       3         2.4854             2.6491
+       4         2.4564             2.5836
+       5         2.5027             2.5303
+       6         2.4529             2.6462
+       7         2.4853             2.6051
+       8         2.4712             2.5234
+       9         2.4833             2.6253
+      10         2.4074             2.6194
+      11         2.5467             2.5656
+      12         2.3877             2.5626
+      13         2.5965             2.5297
+      14         2.5124             2.5055
+      15         2.5607             2.6184
+      16         2.4794             2.5757
+      17         2.5497             2.6747
+      18         2.4741             2.5567
+      19         2.5584             2.5362
+      20         2.4786             2.5206
+      21         2.5102             2.5722
+      22         2.6091             2.6232
+      23         2.4379             2.5100
+      24         2.5097             2.5773
+      25         2.4897             2.5714
+      26         2.5140             2.5803
+      27         2.4810             2.5113
+      28         2.4339             2.6644
+      29         2.4984             2.6168
+      30         2.3819             2.4986
+      31         2.5172             2.5968
+      32         2.4069             2.5597
+
+True text:      'gentlemen!\n\nPETRUCHIO:\nAnd you, g'
+Generated text: 'gr w gour I:\nNGo heeckethuse Wher'
+
+Saved figure: outputs/s05_lm/l11_exposure_bias.png

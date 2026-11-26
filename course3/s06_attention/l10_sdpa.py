@@ -85,6 +85,73 @@ def compare_masks():
         print(f"MHA weights with ~mask:\n{weights_fixed[0]}")
 
 
+class CausalSelfAttention(nn.Module):
+    def __init__(self, C, n_heads, dropout, fix_dropout):
+        super().__init__()
+        assert C % n_heads == 0
+        self.n_heads = n_heads
+        self.head_dim = C // n_heads
+        self.qkv = nn.Linear(C, 3 * C)
+        self.proj = nn.Linear(C, C)
+        self.dropout = dropout
+        self.fix_dropout = fix_dropout
+
+    def forward(self, x):
+        B, T, C = x.shape
+        q, k, v = self.qkv(x).chunk(3, dim=-1)
+        q = q.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        k = k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        v = v.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        if not self.fix_dropout:
+            dropout_p = self.dropout
+        else:
+            dropout_p = self.dropout if self.training else 0.0
+        out = F.scaled_dot_product_attention(
+            q, k, v, dropout_p=dropout_p, is_causal=True
+        )
+        out = out.transpose(1, 2).contiguous().view(B, T, C)
+        return self.proj(out)
+
+
+def check_eval_dropout():
+    set_seed(1337)
+    C, n_heads, dropout = 16, 2, 0.2
+    x = torch.randn(2, 8, C)
+    broken = CausalSelfAttention(C, n_heads, dropout, fix_dropout=False)
+    broken.eval()
+    with torch.no_grad():
+        first = broken(x)
+        second = broken(x)
+        diff = (first - second).abs().max().item()
+        print(f"broken eval training: {broken.training}")
+        print(f"broken eval equal: {torch.equal(first, second)}")
+        print(f"broken eval max abs diff: {diff:.8e}")
+
+    fixed = CausalSelfAttention(C, n_heads, dropout, fix_dropout=True)
+    fixed.load_state_dict(broken.state_dict())
+    fixed.eval()
+    with torch.no_grad():
+        first = fixed(x)
+        second = fixed(x)
+        diff = (first - second).abs().max().item()
+        print(f"fixed eval training: {fixed.training}")
+        print(f"fixed eval equal: {torch.equal(first, second)}")
+        print(f"fixed eval max abs diff: {diff:.8e}")
+        broken.dropout = 0.0
+        reference = broken(x)
+        matches_reference = torch.equal(first, reference)
+        print(f"fixed eval equals dropout-free reference: {matches_reference}")
+
+    fixed.train()
+    with torch.no_grad():
+        first = fixed(x)
+        second = fixed(x)
+        diff = (first - second).abs().max().item()
+        print(f"fixed train training: {fixed.training}")
+        print(f"fixed train equal: {torch.equal(first, second)}")
+        print(f"fixed train max abs diff: {diff:.8e}")
+
+
 def main():
     set_seed(1337)
     torch.set_printoptions(precision=4, linewidth=100, sci_mode=False)
@@ -93,6 +160,9 @@ def main():
     print()
     print("== boolean mask meanings ==")
     compare_masks()
+    print()
+    print("== dropout in eval mode ==")
+    check_eval_dropout()
 
 
 if __name__ == "__main__":

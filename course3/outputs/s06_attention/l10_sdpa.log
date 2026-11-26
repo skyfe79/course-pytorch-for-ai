@@ -22,3 +22,15 @@ MHA weights with ~mask:
 tensor([[1.0000, 0.0000, 0.0000],
         [0.5106, 0.4894, 0.0000],
         [0.0000, 0.6774, 0.3226]])
+
+== dropout in eval mode ==
+broken eval training: False
+broken eval equal: False
+broken eval max abs diff: 6.52836204e-01
+fixed eval training: False
+fixed eval equal: True
+fixed eval max abs diff: 0.00000000e+00
+fixed eval equals dropout-free reference: True
+fixed train training: True
+fixed train equal: False
+fixed train max abs diff: 1.01423955e+00

@@ -1,0 +1,4 @@
+$ uv run python -m s06_attention.l06_score_scale
+d=16  score var=15.63
+d=64  score var=64.40
+d=256  score var=258.99

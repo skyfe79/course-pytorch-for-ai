@@ -1,0 +1,21 @@
+Unit: en_char
+  Vocabulary size:             69
+  Train stream length:         1003854
+  Table shape:                 (69, 69)
+  Table cells:                 4761
+  Every row sums to 1:         True
+  Minimum probability:         6.52e-06
+Unit: ko_syllable
+  Vocabulary size:             2946
+  Train stream length:         5023640
+  Table shape:                 (2946, 2946)
+  Table cells:                 8678916
+  Every row sums to 1:         True
+  Minimum probability:         1.12e-06
+Unit: ko_jamo
+  Vocabulary size:             555
+  Train stream length:         9949607
+  Table shape:                 (555, 555)
+  Table cells:                 308025
+  Every row sums to 1:         True
+  Minimum probability:         1.12e-06

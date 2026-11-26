@@ -1,0 +1,65 @@
+$ uv run python -m s03_tokenizers.l09_padding_mask
+Specials: ['<PAD>', '<UNK>', '<BOS>', '<EOS>']
+Vocabulary size: 2946
+
+Part A: pad_sequence
+Review: '재밌다', length: 3
+IDs:
+tensor([2159, 1421,  924])
+Review: '정말 좋다', length: 5
+IDs:
+tensor([2190, 1306,    4, 2225,  924])
+Review: '별로', length: 2
+IDs:
+tensor([1482, 1231])
+PAD_ID: 0
+Batch shape: torch.Size([3, 5])
+Batch:
+tensor([[2159, 1421,  924,    0,    0],
+        [2190, 1306,    4, 2225,  924],
+        [1482, 1231,    0,    0,    0]])
+
+Part B: collate_fn + DataLoader
+Dataset size: 8
+Default collate: stack expects each tensor to be equal size, but got [55] at entry 0 and [135] at entry 1
+x shape: torch.Size([4, 135])
+y shape: torch.Size([4])
+lengths shape: torch.Size([4])
+Labels:
+tensor([0, 0, 1, 1])
+Lengths:
+tensor([ 55, 135,  46,  40])
+
+Part C: boolean mask + mean
+Mask (True = real token):
+tensor([[ True,  True,  True, False, False],
+        [ True,  True,  True,  True,  True],
+        [ True,  True, False, False, False]])
+Token counts:
+tensor([3, 5, 2])
+PAD embedding row:
+tensor([0., 0., 0., 0.], grad_fn=<SelectBackward0>)
+PAD row all zeros: True
+Naive mean:
+tensor([[ 0.1448, -0.1757, -0.8842,  0.3476],
+        [ 0.1774,  0.0409, -0.2171,  0.0340],
+        [-0.1500, -0.2548, -0.6326,  0.0163]], grad_fn=<MeanBackward1>)
+Masked mean:
+tensor([[ 0.2413, -0.2928, -1.4737,  0.5793],
+        [ 0.1774,  0.0409, -0.2171,  0.0340],
+        [-0.3750, -0.6371, -1.5815,  0.0407]], grad_fn=<DivBackward0>)
+Shortest masked == unpadded: True
+Shortest naive == unpadded: False
+
+Part D: next-character loss
+Logits shape: torch.Size([3, 5, 2946])
+Targets:
+tensor([[1421,  924,    0,    0,    0],
+        [1306,    4, 2225,  924,    0],
+        [1231,    0,    0,    0,    0]])
+Loss (PAD counted): 7.9381
+Loss (PAD ignored): 7.9535
+Manual masked loss: 7.9535
+Ignored loss == manual masked loss: True
+All target positions: 15
+Non-PAD target positions: 7

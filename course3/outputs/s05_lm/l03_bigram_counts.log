@@ -14,3 +14,17 @@ Top 5 pairs:
   't' -> ' ': 14879
 Non-zero counts after 'q':
   'q' -> 'u': 563
+
+Row normalization:
+Row-sum shape with keepdim=True: (65, 1)
+Row-sum shape without keepdim: (65,)
+Every probability row sums to 1: True
+Max absolute row-sum deviation: 1.19e-07
+Non-zero probabilities after 'q':
+  'q' -> 'u': 1.0000
+-inf log-prob cells: 2845
+-inf cells equal zero-count cells: True
+Train mean NLL without smoothing: 2.4519
+Val mean NLL without smoothing: inf
+Validation pairs unseen in train: 187
+First unseen validation pair: 'z' -> '!'

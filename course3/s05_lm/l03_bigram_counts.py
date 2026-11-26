@@ -41,15 +41,62 @@ def show_counts(counts, train_ids, chars):
         print(f"  'q' -> {chars[cur]!r}: {row[cur].item()}")
 
 
+def to_probs(counts):
+    return counts / counts.sum(dim=1, keepdim=True)
+
+
+def mean_nll(log_probs, ids):
+    return -log_probs[ids[:-1], ids[1:]].mean()
+
+
+def show_probs(counts, train_ids, val_ids, chars):
+    V = len(chars)
+    print("\nRow normalization:")
+    print(
+        "Row-sum shape with keepdim=True: "
+        f"{tuple(counts.sum(dim=1, keepdim=True).shape)}"
+    )
+    print(f"Row-sum shape without keepdim: {tuple(counts.sum(dim=1).shape)}")
+    probs = to_probs(counts)
+    row_sums = probs.sum(dim=1)
+    matches = torch.allclose(row_sums, torch.ones(V))
+    deviation = (row_sums - 1).abs().max().item()
+    print(f"Every probability row sums to 1: {matches}")
+    print(f"Max absolute row-sum deviation: {deviation:.2e}")
+    row = probs[chars.index("q")]
+    print("Non-zero probabilities after 'q':")
+    for cur in row.nonzero().flatten().tolist():
+        print(f"  'q' -> {chars[cur]!r}: {row[cur].item():.4f}")
+
+    log_probs = probs.log()
+    inf_cells = torch.isinf(log_probs).sum().item()
+    zero_cells = (counts == 0).sum().item()
+    print(f"-inf log-prob cells: {inf_cells}")
+    print(f"-inf cells equal zero-count cells: {inf_cells == zero_cells}")
+    train_loss = mean_nll(log_probs, train_ids).item()
+    val_loss = mean_nll(log_probs, val_ids).item()
+    print(f"Train mean NLL without smoothing: {train_loss:.4f}")
+    print(f"Val mean NLL without smoothing: {val_loss:.4f}")
+    unseen = counts[val_ids[:-1], val_ids[1:]] == 0
+    print(f"Validation pairs unseen in train: {unseen.sum().item()}")
+    first = unseen.nonzero()[0].item()
+    prev, cur = val_ids[first:first + 2].tolist()
+    print(f"First unseen validation pair: {chars[prev]!r} -> {chars[cur]!r}")
+
+
 def main():
     tok = load_tokenizers()["en_char"]
     chars = tok.vocab[OFFSET:]
     V = len(tok) - OFFSET
     train_text = Path("data/shakespeare_train.txt").read_text(encoding="utf-8")
+    val_text = Path("data/shakespeare_val.txt").read_text(encoding="utf-8")
     train_ids = torch.tensor(tok.encode(train_text)) - OFFSET
+    val_ids = torch.tensor(tok.encode(val_text)) - OFFSET
     assert (train_ids >= 0).all() and (train_ids < V).all()
+    assert (val_ids >= 0).all() and (val_ids < V).all()
     counts = count_pairs(train_ids, V)
     show_counts(counts, train_ids, chars)
+    show_probs(counts, train_ids, val_ids, chars)
 
 
 if __name__ == "__main__":

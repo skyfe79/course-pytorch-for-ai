@@ -1,0 +1,16 @@
+$ uv run python -m s03_tokenizers.l05_jamo
+Syllable '한': code points 1 -> 3
+NFD: 'ᄒ' (U+1112), 'ᅡ' (U+1161), 'ᆫ' (U+11AB)
+
+Syllable train vocabulary
+Observed characters: 2,942
+Vocabulary size: 2,946 = 2,942 + 4
+
+Jamo train vocabulary
+Observed characters: 551
+Vocabulary size: 555 = 551 + 4
+
+Compatibility jamo:
+'ㅋ' (U+314B): NFD unchanged: True, in vocabulary: True, ID: 334
+'ㅠ' (U+3160): NFD unchanged: True, in vocabulary: True, ID: 352
+Distinct entries: 'ㅋ' (U+314B) ID: 334 | 'ᄏ' (U+110F) ID: 130; different IDs: True

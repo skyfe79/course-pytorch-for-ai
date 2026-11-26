@@ -74,10 +74,35 @@ def packed_last_step():
             print(f"output[{i}, {length}:] abs max: {tail_max:.6f}")
 
 
+@torch.no_grad()
+def compare_methods():
+    embedding, rnn, padded, lengths = build_batch()
+    rnn.eval()
+    print(f"rnn.dropout: {rnn.dropout}")
+    print(f"rnn.training: {rnn.training}")
+
+    embedded = embedding(padded)
+    output, _ = rnn(embedded)
+    idx = (lengths - 1).view(-1, 1, 1).expand(-1, 1, output.size(-1))
+    gathered = output.gather(1, idx).squeeze(1)
+
+    packed = pack_padded_sequence(
+        embedded, lengths.cpu(), batch_first=True, enforce_sorted=False
+    )
+    _, h_n = rnn(packed)
+    packed_last = h_n[-1]
+    torch.testing.assert_close(
+        gathered, packed_last, rtol=1e-5, atol=1e-6
+    )
+    print("assert_close(gathered, packed_last): OK")
+
+
 def main():
     gather_last_step()
     print()
     packed_last_step()
+    print()
+    compare_methods()
 
 
 if __name__ == "__main__":

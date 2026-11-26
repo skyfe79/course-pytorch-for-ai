@@ -16,3 +16,7 @@ out_lengths: tensor([3, 5, 2])
 output.shape: torch.Size([3, 5, 4])
 output[0, 3:] abs max: 0.000000
 output[2, 2:] abs max: 0.000000
+
+rnn.dropout: 0.0
+rnn.training: False
+assert_close(gathered, packed_last): OK

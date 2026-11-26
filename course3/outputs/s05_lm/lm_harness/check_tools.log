@@ -1,0 +1,63 @@
+Small stream:
+  Stream: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  x shape: (4, 8), y shape: (4, 8)
+  Row 0: x = [8, 9, 10, 11, 12, 13, 14, 15], y = [9, 10, 11, 12, 13, 14, 15, 16]
+  Row 1: x = [3, 4, 5, 6, 7, 8, 9, 10], y = [4, 5, 6, 7, 8, 9, 10, 11]
+  Row 2: x = [5, 6, 7, 8, 9, 10, 11, 12], y = [6, 7, 8, 9, 10, 11, 12, 13]
+  Row 3: x = [0, 1, 2, 3, 4, 5, 6, 7], y = [1, 2, 3, 4, 5, 6, 7, 8]
+  y is x shifted one position left: True
+
+Hand-computable BPC:
+  Vocabulary: [(0, '<BOS>'), (1, '<EOS>'), (2, 'a'), (3, 'b')]
+  Probability table: [[0.125, 0.125, 0.5, 0.25], [0.5, 0.25, 0.125, 0.125], [0.125, 0.25, 0.125, 0.5], [0.125, 0.5, 0.125, 0.25]]
+  Stream: <BOS> a b <EOS> <BOS> b <EOS>
+  Window at 0: x = [0, 2, 3, 1], y = [2, 3, 1, 0]
+    Target a: scored
+    Target b: scored
+    Target <EOS>: scored
+    Target <BOS>: skipped as <BOS>
+  Window at 4: x = [0, 3], y = [3, 1]
+    Target b: scored
+    Target <EOS>: scored
+  prev -> next : p, bits
+  <BOS> -> a : 0.5, 1
+  a -> b : 0.5, 1
+  b -> <EOS> : 0.5, 1
+  <EOS> -> <BOS> : skipped as <BOS>
+  <BOS> -> b : 0.25, 2
+  b -> <EOS> : 0.5, 1
+  Total bits: 6
+  Scored tokens: 5
+  n_chars: 5
+  Hand BPC (bits / n_chars): 1.200000000000
+  evaluate_bpc: 1.200000000000
+  BPC values are close: True
+
+Real stream: en_char val
+  Vocabulary size: 69
+  Stream length: 111540
+  n_chars: 111539
+  UNK tokens: 0
+  x shape: (4, 64), y shape: (4, 64)
+  y is x shifted one position left: True
+  Uniform BPC: 6.108524456778
+  log2 V: 6.108524456778
+  Uniform BPC is close to log2 V: True
+  Output shape: (1, 46)
+  Decoded text: 'ROMEO:<PAD>-iv?UmK<EOS>UMkgWZvrHVrm&<EOS>sGNc lVf,IvyOCmkt'
+
+Real stream: ko_syllable val
+  Vocabulary size: 2946
+  Stream length: 561959
+  n_chars: 546996
+  UNK tokens: 67
+  x shape: (4, 64), y shape: (4, 64)
+  y is x shifted one position left: True
+  Uniform BPC: 11.524541715037
+  log2 V: 11.524541715036
+  Uniform BPC is close to log2 V: True
+  Generated length: 40
+  Ended with EOS: False
+  Decoded text: '<BOS>띰욕湖火꼭쨰훋춤께드할격췃륭ㅘH종<믄녈훌쑹춋률퐈및썹메든늑셈엷샵뵜젓훓렝핸꼳잰'
+
+Imported from lm_tools: get_batch, evaluate_bpc, generate

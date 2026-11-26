@@ -55,8 +55,30 @@ def compare_with_nn_rnn():
     print("Both assert_close checks passed")
 
 
+@torch.no_grad()
+def show_shapes():
+    set_seed(0)
+    N, L, E, H = 4, 6, 8, 5
+    cell = RNNCell(E, H)
+    x = torch.randn(N, L, E)
+    h = torch.zeros(N, H)
+    print(f"x: {tuple(x.shape)}")
+    outputs = []
+    for t in range(L):
+        x_t = x[:, t]
+        h = cell(x_t, h)
+        outputs.append(h)
+        print(f"t={t} x_t: {tuple(x_t.shape)} h: {tuple(h.shape)}")
+    out = torch.stack(outputs, dim=1)
+    print(f"out: {tuple(out.shape)}")
+    print(f"h: {tuple(h.shape)}")
+    print(f"Last slice equals h: {torch.equal(out[:, -1], h)}")
+
+
 def main():
     compare_with_nn_rnn()
+    print()
+    show_shapes()
 
 
 if __name__ == "__main__":

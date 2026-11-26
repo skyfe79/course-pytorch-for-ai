@@ -9,3 +9,14 @@ RNNCell b: (3,)
 RNNCell h_last[0]: [0.1926, 0.5872, 0.8277]
 nn.RNN h_last[0]: [0.1926, 0.5872, 0.8277]
 Both assert_close checks passed
+
+x: (4, 6, 8)
+t=0 x_t: (4, 8) h: (4, 5)
+t=1 x_t: (4, 8) h: (4, 5)
+t=2 x_t: (4, 8) h: (4, 5)
+t=3 x_t: (4, 8) h: (4, 5)
+t=4 x_t: (4, 8) h: (4, 5)
+t=5 x_t: (4, 8) h: (4, 5)
+out: (4, 6, 5)
+h: (4, 5)
+Last slice equals h: True

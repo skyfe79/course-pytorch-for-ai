@@ -1,0 +1,17 @@
+$ uv run python -m s06_attention.l07_two_heads
+heads=1  head_size=64  qkv params=12288
+final train loss: 0.5164
+previous: acc=0.1266  mse=1.0034
+marked:   acc=1.0000  mse=0.0005
+both correct: 0.1266
+head 0 weights: tensor([0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000])
+marked position of sample 0: 3
+
+heads=2  head_size=32  qkv params=12288
+final train loss: 0.0000
+previous: acc=1.0000  mse=0.0000
+marked:   acc=1.0000  mse=0.0000
+both correct: 1.0000
+head 0 weights: tensor([0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000])
+head 1 weights: tensor([0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.9999, 0.0000])
+marked position of sample 0: 3

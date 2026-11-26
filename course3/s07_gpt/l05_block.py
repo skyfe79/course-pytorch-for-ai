@@ -30,9 +30,16 @@ class Block(nn.Module):
         super().__init__()
         self.ln1 = nn.LayerNorm(d_model)
         self.attn = CausalSelfAttention(d_model, n_heads)
+        self.ln2 = nn.LayerNorm(d_model)
+        self.mlp = nn.Sequential(
+            nn.Linear(d_model, 4 * d_model),
+            nn.GELU(),
+            nn.Linear(4 * d_model, d_model),
+        )
 
     def forward(self, x):
         x = x + self.attn(self.ln1(x))
+        x = x + self.mlp(self.ln2(x))
         return x
 
 
@@ -47,10 +54,12 @@ def main():
     print(f"y shape: {tuple(y.shape)}")
     print(f"same shape: {y.shape == x.shape}")
     with torch.no_grad():
-        branch = block.attn(block.ln1(x))
+        print(f"mlp hidden shape: {tuple(block.mlp[0](x).shape)}")
+        h = x + block.attn(block.ln1(x))
+        out = h + block.mlp(block.ln2(h))
         print(
-            "y - x equals attn(ln1(x)): "
-            f"{torch.allclose(y - x, branch, atol=1e-6)}"
+            "two residual lines equal block(x): "
+            f"{torch.allclose(out, y, atol=1e-6)}"
         )
 
 

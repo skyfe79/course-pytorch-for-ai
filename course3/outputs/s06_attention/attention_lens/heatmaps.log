@@ -1,0 +1,15 @@
+k4:1 k1:4 k6:7 k2:5 k3:3 k7:5 ?k6  answer: 7, answer position: 2
+k5:7 k1:4 k7:4 k6:2 k3:7 k0:0 ?k1  answer: 4, answer position: 1
+k5:0 k7:0 k4:2 k6:0 k1:0 k0:6 ?k4  answer: 2, answer position: 2
+k4:5 k0:2 k1:0 k6:6 k3:4 k2:7 ?k0  answer: 2, answer position: 1
+weights shape: (4, 4, 7, 7)
+all rows sum to 1: True
+Saved figure: outputs/s06_attention/attention_lens/heatmaps.png
+holdout examples: 2000
+holdout last-position accuracy: 1.0000
+uniform weight (1/7): 0.1429
+head  mean weight on answer  argmax == answer
+   0                 0.5454            0.5935
+   1                 0.3946            0.4265
+   2                 0.4546            0.5160
+   3                 0.5354            0.5785

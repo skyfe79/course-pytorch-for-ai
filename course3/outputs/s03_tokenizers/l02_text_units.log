@@ -1,0 +1,23 @@
+$ uv run python -m s03_tokenizers.l02_text_units
+
+Tiny Shakespeare train (documents: 29,242)
+unit       vocab size   avg tokens/doc
+char               65            34.11
+word           23,841             6.24
+byte               65            34.11
+
+NSMC train (char = syllable) (documents: 135,032)
+unit       vocab size   avg tokens/doc
+char            2,942            35.20
+word          328,853             7.58
+byte              176            86.43
+jamo              551            71.68
+NSMC jamo/char average length ratio: 2.04
+
+Tiny Shakespeare word OOV (validation)
+OOV tokens: 2,361 / 20,153 (11.72%)
+Distinct unseen words: 1,830
+
+NSMC word OOV (validation)
+OOV tokens: 29,527 / 114,000 (25.90%)
+Distinct unseen words: 29,009

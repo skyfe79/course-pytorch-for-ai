@@ -1,0 +1,18 @@
+$ uv run python -m s05_lm.l01_next_token
+Text: 'to be'
+Positions: 4 = 5 - 1
+Vocabulary size (classes per position): 69
+t=0  't' -> 'o'
+t=1  'o' -> ' '
+t=2  ' ' -> 'b'
+t=3  'b' -> 'e'
+Logits shape: torch.Size([4, 69])
+t=0  next-token log-prob: -4.2157
+t=1  next-token log-prob: -5.2290
+t=2  next-token log-prob: -2.8881
+t=3  next-token log-prob: -2.6110
+Sentence log-prob: -14.9438
+-cross_entropy(sum): -14.9438
+Equals -cross_entropy(sum): True
+Uniform sentence log-prob: -16.9364
+T * (-ln V): -16.9364

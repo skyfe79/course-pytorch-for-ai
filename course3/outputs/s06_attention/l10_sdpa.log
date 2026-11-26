@@ -1,0 +1,36 @@
+== same inputs, dropout off ==
+inputs: q=torch.float32, k=torch.float32, v=torch.float32
+outputs: manual=torch.float32, sdpa=torch.float32
+cpu max abs diff: 2.98023224e-07
+assert_close passed
+device: mps
+mps max abs diff: 2.38418579e-07
+AssertionError: The values for attribute 'dtype' do not match: torch.float32 != torch.float64.
+
+== boolean mask meanings ==
+mask:
+tensor([[1, 0, 0],
+        [1, 1, 0],
+        [0, 1, 1]], dtype=torch.int32)
+same mask match: False, max abs diff: 1.23312163e+00
+inverted mask match: True, max abs diff: 5.96046448e-08
+MHA weights with mask:
+tensor([[0.0000, 0.3603, 0.6397],
+        [0.0000, 0.0000, 1.0000],
+        [1.0000, 0.0000, 0.0000]])
+MHA weights with ~mask:
+tensor([[1.0000, 0.0000, 0.0000],
+        [0.5106, 0.4894, 0.0000],
+        [0.0000, 0.6774, 0.3226]])
+
+== dropout in eval mode ==
+broken eval training: False
+broken eval equal: False
+broken eval max abs diff: 6.52836204e-01
+fixed eval training: False
+fixed eval equal: True
+fixed eval max abs diff: 0.00000000e+00
+fixed eval equals dropout-free reference: True
+fixed train training: True
+fixed train equal: False
+fixed train max abs diff: 1.01423955e+00

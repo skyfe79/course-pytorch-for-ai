@@ -2,3 +2,10 @@ $ uv run python -m s06_attention.l06_score_scale
 d=16  score var=15.63
 d=64  score var=64.40
 d=256  score var=258.99
+score shape: (64, 64)
+score var: 251.74
+scaled var: 0.983
+raw    mean max weight: 0.8784
+scaled mean max weight: 0.1003
+raw    top-3 weights: tensor([0.9998, 0.0002, 0.0000])
+scaled top-3 weights: tensor([0.1878, 0.1110, 0.0644])

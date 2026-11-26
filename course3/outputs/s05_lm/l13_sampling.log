@@ -54,3 +54,53 @@ JULORt
 Moo he<UNK>TEXs warat$GRMus!
 
 D-<BOS>schidillle? brmiucher,ax ltof mb-sitrvedd t
+
+Top-k filtering at Temperature 1.0, top_k=5:
+   Character       Before        After
+        '\n'     0.830156     0.856394
+         ' '     0.134785     0.139045
+         '-'     0.002371     0.002446
+         "'"     0.001444     0.001489
+         'e'     0.000607     0.000626
+         'C'     0.000589     0.000000
+         'V'     0.000572     0.000000
+         't'     0.000558     0.000000
+         'y'     0.000549     0.000000
+         'J'     0.000542     0.000000
+Probability sums: before=1.000000, after=1.000000
+Exactly zero probabilities after: 64
+
+Top-k sampling:
+ROMEO: tit hit wis ar ther whe sh the teato whe thean t serereras s s ten tou at so we s t he t the s tonge t touthas t woulere t thinore he s se warathanenour he searond all herill theal thoure withouthe t
+
+Korean review sampling:
+Vocabulary size: 2946
+Train tokens: 5023640
+Step   1: train batch cross entropy = 7.9910
+Step 100: train batch cross entropy = 4.9822
+Step 200: train batch cross entropy = 3.8401
+Step 300: train batch cross entropy = 3.4368
+Step 400: train batch cross entropy = 3.3866
+
+Seed 1: generated tokens=10, ended with EOS=True
+<BOS>최악도 연스런 아<EOS>
+
+Seed 2: generated tokens=5, ended with EOS=True
+<BOS>전 나라<EOS>
+
+Seed 3: generated tokens=17, ended with EOS=True
+<BOS>너뮤지루했다 정말해야할 이다.<EOS>
+
+Seed 4: generated tokens=34, ended with EOS=True
+<BOS>진짜증 내 영화였나오래전 이거 보게 영상상이 이건 하다 어요<EOS>
+
+Seed 5: generated tokens=22, ended with EOS=True
+<BOS>아까는게 영화가능력추천! 재밌어 보다.<EOS>
+
+Stopped at EOS: 5/5
+Mean generated length: 17.60
+
+Without EOS stopping (seed 1):
+Generated tokens: 200
+EOS tokens in output: 7
+<BOS>최악도 연스런 아<EOS><BOS>이 다<EOS><BOS>이런 영화 그 없다 어떻게 이 영화에 진 연기 이 없다.ㅋㅋㅋ<EOS><BOS>그 나 좋아쉽게본이 이 감동적으로 없는 재밌어요 아가 감동근육 하하면 진짜로 나 그저질끌렸을까 재 정이 영화 내가를 어요^<EOS><BOS>재미와 다 있는사는 이런게는 재미디워<EOS><BOS>영화<EOS><BOS>이 내용 이야 영화<EOS><BOS>이건 영화는 영화이 이런 그 아하며 아름이게 연출 영화 하게 어색채널히 

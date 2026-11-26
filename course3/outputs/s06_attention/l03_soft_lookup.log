@@ -1,0 +1,19 @@
+$ uv run python -m s06_attention.l03_soft_lookup
+keys shape: (4, 2)
+values shape: (4,)
+q shape: (2,)
+keys:
+tensor([[ 1.0000,  0.0000],
+        [ 0.0000,  1.0000],
+        [-1.0000,  0.0000],
+        [ 0.7000,  0.7000]])
+values: tensor([10., 20., 30., 40.])
+q: tensor([1.0000, 0.2000])
+scores: tensor([ 1.0000,  0.2000, -1.0000,  0.8400])
+weights: tensor([0.4104, 0.1844, 0.0555, 0.3497])
+weights sum: 1.0000
+soft out: 23.4456
+soft out in value range: True
+best key index: 0
+hard out: 10.0000
+one-hot out equals hard out: True

@@ -1,0 +1,6 @@
+idx: tensor([[35, 22,  7, 50, 35, 63, 40, 55]])
+perm: tensor([2, 0, 4, 3, 5, 6, 1, 7])
+output shape: (1, 8, 16)
+max abs diff: 8.94069672e-08
+allclose: True
+assert_close passed

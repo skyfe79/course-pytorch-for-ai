@@ -1,0 +1,20 @@
+$ uv run python -m s03_tokenizers.l09_padding_mask
+Specials: ['<PAD>', '<UNK>', '<BOS>', '<EOS>']
+Vocabulary size: 2946
+
+Part A: pad_sequence
+Review: '재밌다', length: 3
+IDs:
+tensor([2159, 1421,  924])
+Review: '정말 좋다', length: 5
+IDs:
+tensor([2190, 1306,    4, 2225,  924])
+Review: '별로', length: 2
+IDs:
+tensor([1482, 1231])
+PAD_ID: 0
+Batch shape: torch.Size([3, 5])
+Batch:
+tensor([[2159, 1421,  924,    0,    0],
+        [2190, 1306,    4, 2225,  924],
+        [1482, 1231,    0,    0,    0]])

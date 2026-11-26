@@ -1,0 +1,4 @@
+model	corpus	unit	val_bpc
+bigram	Tiny Shakespeare	en_char	3.5810
+bigram	NSMC	ko_syllable	5.2782
+bigram	NSMC	ko_jamo	6.9227

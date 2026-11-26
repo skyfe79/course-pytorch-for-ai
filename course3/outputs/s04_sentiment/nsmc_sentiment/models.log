@@ -4,3 +4,5 @@ untrained loss: 0.7079
 reviews: '정말 재밌다', '다밌재 말정'
 order logits: [-0.098857, -0.098857]
 order logits equal: True
+GRU logits.shape: torch.Size([32])
+LSTM logits.shape: torch.Size([32])

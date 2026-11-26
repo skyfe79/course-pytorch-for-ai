@@ -41,6 +41,24 @@ class GRUClassifier(nn.Module):
         return self.linear(self.last_step(ids, lengths)).squeeze(-1)
 
 
+class LSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, d, hidden_size, pad_id):
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, d, padding_idx=pad_id)
+        self.lstm = nn.LSTM(d, hidden_size, batch_first=True)
+        self.linear = nn.Linear(hidden_size, 1)
+
+    def last_step(self, ids, lengths):
+        emb = self.embedding(ids)
+        output, _ = self.lstm(emb)
+        lengths = lengths.to(output.device)
+        idx = (lengths - 1).view(-1, 1, 1).expand(-1, 1, output.size(-1))
+        return output.gather(1, idx).squeeze(1)
+
+    def forward(self, ids, mask, lengths):
+        return self.linear(self.last_step(ids, lengths)).squeeze(-1)
+
+
 def main():
     set_seed(0)
     train_loader, _, tokenizer = make_loaders(batch_size=32)
@@ -69,6 +87,11 @@ def main():
     with torch.no_grad():
         gru_logits = gru(ids, mask, lengths)
     print(f"GRU logits.shape: {gru_logits.shape}")
+    lstm = LSTMClassifier(len(tokenizer), 64, 128, PAD_ID)
+    lstm.eval()
+    with torch.no_grad():
+        lstm_logits = lstm(ids, mask, lengths)
+    print(f"LSTM logits.shape: {lstm_logits.shape}")
 
 
 if __name__ == "__main__":

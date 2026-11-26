@@ -18,3 +18,14 @@ Batch:
 tensor([[2159, 1421,  924,    0,    0],
         [2190, 1306,    4, 2225,  924],
         [1482, 1231,    0,    0,    0]])
+
+Part B: collate_fn + DataLoader
+Dataset size: 8
+Default collate: stack expects each tensor to be equal size, but got [55] at entry 0 and [135] at entry 1
+x shape: torch.Size([4, 135])
+y shape: torch.Size([4])
+lengths shape: torch.Size([4])
+Labels:
+tensor([0, 0, 1, 1])
+Lengths:
+tensor([ 55, 135,  46,  40])

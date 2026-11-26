@@ -4,3 +4,12 @@ ratings_train.txt: SHA-256 OK
 ratings_test.txt: SHA-256 OK
 ratings_train.txt: 150,000 -> 149,995 rows (dropped empty: 5)
 ratings_test.txt: 50,000 -> 49,997 rows (dropped empty: 3)
+Text groups: 146,182, duplicate rows: 3,813, both-label texts: 157
+nsmc_clean.tsv: 149,995 rows
+nsmc_train.tsv: 135,032 rows
+nsmc_val.tsv: 14,963 rows
+nsmc_test.tsv: 49,997 rows
+shakespeare_train.txt: 1,003,854 characters
+shakespeare_val.txt: 111,540 characters
+Derived hashes match the previous MANIFEST.json
+Manifest: data/MANIFEST.json

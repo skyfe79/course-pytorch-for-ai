@@ -1,5 +1,7 @@
 import csv
 import hashlib
+import json
+import random
 import unicodedata
 import urllib.request
 from pathlib import Path
@@ -7,6 +9,8 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent
 RAW_DIR = DATA_DIR / "raw"
+SEED = 0
+SPLIT_RATIO = 0.9
 SOURCES = {
     "shakespeare": {
         "repository": "https://github.com/karpathy/char-rnn",
@@ -80,9 +84,42 @@ def read_nsmc(path):
     return rows, dropped
 
 
+def split_by_text(rows, ratio=0.9, seed=0):
+    groups = {}
+    for row in rows:
+        groups.setdefault(row[1], []).append(row)
+    keys = list(groups)
+    random.Random(seed).shuffle(keys)
+    cut = int(len(keys) * ratio)
+    train = [row for key in keys[:cut] for row in groups[key]]
+    val = [row for key in keys[cut:] for row in groups[key]]
+    return train, val
+
+
 def sha256_of(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+
+def write_nsmc(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(
+            f,
+            delimiter="\t",
+            quoting=csv.QUOTE_NONE,
+            quotechar=None,
+            lineterminator="\n",
+        )
+        writer.writerow(("id", "document", "label"))
+        writer.writerows(rows)
+
+
+def file_info(path, **counts):
+    return {
+        "file": path.relative_to(DATA_DIR).as_posix(),
+        "bytes": path.stat().st_size,
+        "sha256": sha256_of(path),
+        **counts,
+    }
 
 
 def main():
@@ -101,6 +138,97 @@ def main():
             f"{name}: {len(rows) + dropped:,} -> {len(rows):,} rows "
             f"(dropped empty: {dropped})"
         )
+
+    train_rows, val_rows = split_by_text(clean_rows, SPLIT_RATIO, SEED)
+    labels_by_text = {}
+    for _, text, label in clean_rows:
+        labels_by_text.setdefault(text, set()).add(label)
+    duplicate_count = len(clean_rows) - len(labels_by_text)
+    both_label_count = sum(
+        labels == {0, 1} for labels in labels_by_text.values()
+    )
+    print(
+        f"Text groups: {len(labels_by_text):,}, "
+        f"duplicate rows: {duplicate_count:,}, "
+        f"both-label texts: {both_label_count:,}"
+    )
+
+    manifest_path = DATA_DIR / "MANIFEST.json"
+    previous = None
+    if manifest_path.exists():
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    derived_files = []
+    for name, rows in (
+        ("nsmc_clean.tsv", clean_rows),
+        ("nsmc_train.tsv", train_rows),
+        ("nsmc_val.tsv", val_rows),
+        ("nsmc_test.tsv", test_rows),
+    ):
+        path = DATA_DIR / name
+        write_nsmc(path, rows)
+        derived_files.append(file_info(path, rows=len(rows)))
+        print(f"{name}: {len(rows):,} rows")
+
+    with (RAW_DIR / "input.txt").open(encoding="utf-8", newline="") as f:
+        text = f.read()
+    cut = int(len(text) * SPLIT_RATIO)
+    for name, part in (
+        ("shakespeare_train.txt", text[:cut]),
+        ("shakespeare_val.txt", text[cut:]),
+    ):
+        path = DATA_DIR / name
+        with path.open("w", encoding="utf-8", newline="") as f:
+            f.write(part)
+        derived_files.append(file_info(path, characters=len(part)))
+        print(f"{name}: {len(part):,} characters")
+
+    manifest = {
+        "seed": SEED,
+        "split_ratio": SPLIT_RATIO,
+        "sources": {
+            name: {
+                **source,
+                "bytes": (DATA_DIR / source["file"]).stat().st_size,
+                "sha256": sha256_of(DATA_DIR / source["file"]),
+            }
+            for name, source in SOURCES.items()
+        },
+        "derived_files": derived_files,
+        "row_counts": {
+            "nsmc_train": {
+                "raw": len(clean_rows) + train_dropped,
+                "cleaned": len(clean_rows),
+                "train": len(train_rows),
+                "val": len(val_rows),
+            },
+            "nsmc_test": {
+                "raw": len(test_rows) + test_dropped,
+                "cleaned": len(test_rows),
+            },
+        },
+        "dropped_empty": {
+            "nsmc_train": train_dropped,
+            "nsmc_test": test_dropped,
+        },
+        "duplicate_text_count": duplicate_count,
+        "both_label_text_count": both_label_count,
+        "text_groups": len(labels_by_text),
+    }
+    if previous is not None:
+        old_hashes = {
+            item["file"]: item["sha256"] for item in previous["derived_files"]
+        }
+        new_hashes = {
+            item["file"]: item["sha256"] for item in derived_files
+        }
+        if new_hashes == old_hashes:
+            print("Derived hashes match the previous MANIFEST.json")
+        else:
+            print("Derived hashes differ from the previous MANIFEST.json")
+    with manifest_path.open("w", encoding="utf-8", newline="") as f:
+        f.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    print(f"Manifest: {manifest_path.relative_to(DATA_DIR.parent)}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+$ uv run python -m s03_tokenizers.workbench.char_tokenizer
+English vocabulary size: 11
+First entries: [(0, '<PAD>'), (1, '<UNK>'), (2, '<BOS>'), (3, '<EOS>'), (4, ' '), (5, 'b'), (6, 'e'), (7, 'n')]
+English input: to be!
+IDs: [10, 8, 4, 5, 6, 1]
+Decoded: to be<UNK>
+Korean vocabulary size: 11
+Korean input: 정말 좋다
+IDs: [9, 6, 4, 10, 5]
+Decoded: 정말 좋다

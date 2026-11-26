@@ -1,0 +1,22 @@
+$ uv run python -m s04_sentiment.l04_bptt
+t=00 steps back=19 grad norm=3.408619e-03
+t=01 steps back=18 grad norm=4.660320e-03
+t=02 steps back=17 grad norm=6.279147e-03
+t=03 steps back=16 grad norm=8.663635e-03
+t=04 steps back=15 grad norm=1.219543e-02
+t=05 steps back=14 grad norm=1.724171e-02
+t=06 steps back=13 grad norm=2.382558e-02
+t=07 steps back=12 grad norm=3.368210e-02
+t=08 steps back=11 grad norm=4.659393e-02
+t=09 steps back=10 grad norm=6.642719e-02
+t=10 steps back=09 grad norm=9.252041e-02
+t=11 steps back=08 grad norm=1.317757e-01
+t=12 steps back=07 grad norm=1.845449e-01
+t=13 steps back=06 grad norm=2.396594e-01
+t=14 steps back=05 grad norm=3.442991e-01
+t=15 steps back=04 grad norm=5.413197e-01
+t=16 steps back=03 grad norm=7.710185e-01
+t=17 steps back=02 grad norm=8.930151e-01
+t=18 steps back=01 grad norm=1.244776e+00
+t=19 steps back=00 grad norm=2.828427e+00
+first=3.408619e-03 last=2.828427e+00 ratio first/last=1.205129e-03

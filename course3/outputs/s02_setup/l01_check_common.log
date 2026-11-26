@@ -1,0 +1,6 @@
+$ uv run python -m s02_setup.l01_check_common
+set_seed(0): OK
+device: mps
+fit: callable=True
+save_figure: callable=True
+pca_fit: callable=True

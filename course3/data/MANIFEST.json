@@ -1,0 +1,87 @@
+{
+  "seed": 0,
+  "split_ratio": 0.9,
+  "sources": {
+    "shakespeare": {
+      "repository": "https://github.com/karpathy/char-rnn",
+      "commit": "6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e",
+      "url": "https://raw.githubusercontent.com/karpathy/char-rnn/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare/input.txt",
+      "file": "raw/input.txt",
+      "bytes": 1115394,
+      "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed"
+    },
+    "nsmc_train": {
+      "repository": "https://github.com/e9t/nsmc",
+      "commit": "cc0670e872d4ac27bfe36c87456783004b39ef6c",
+      "url": "https://raw.githubusercontent.com/e9t/nsmc/cc0670e872d4ac27bfe36c87456783004b39ef6c/ratings_train.txt",
+      "file": "raw/ratings_train.txt",
+      "bytes": 14628807,
+      "sha256": "e03b7d14e9e41be8d464a28057cd25d7396c53e67aa7fd5f7e552c59b0ee2940"
+    },
+    "nsmc_test": {
+      "repository": "https://github.com/e9t/nsmc",
+      "commit": "cc0670e872d4ac27bfe36c87456783004b39ef6c",
+      "url": "https://raw.githubusercontent.com/e9t/nsmc/cc0670e872d4ac27bfe36c87456783004b39ef6c/ratings_test.txt",
+      "file": "raw/ratings_test.txt",
+      "bytes": 4893335,
+      "sha256": "8ac9f64052f11dbf6ae0acb5e038f03d90a76f0eda7820cfb3a92d02edfcebda"
+    }
+  },
+  "derived_files": [
+    {
+      "file": "nsmc_clean.tsv",
+      "bytes": 14628752,
+      "sha256": "a687335b6ff456be1dc02fec33f1bd071f56403619233fcefd30aa0c6c128452",
+      "rows": 149995
+    },
+    {
+      "file": "nsmc_train.tsv",
+      "bytes": 13158235,
+      "sha256": "36df560072efea9469b3055b5d61f647bfcf99918d6dcc862bc8f4fb73cf9249",
+      "rows": 135032
+    },
+    {
+      "file": "nsmc_val.tsv",
+      "bytes": 1470535,
+      "sha256": "10099d8ebeb4634ae101897a7d0cb1da54460f6ac3b41c797d106e2d02c4295c",
+      "rows": 14963
+    },
+    {
+      "file": "nsmc_test.tsv",
+      "bytes": 4893304,
+      "sha256": "c03a1e095826ec94ec866acdb818bf749c17aaa499b2fb9b7169574fa9cbb955",
+      "rows": 49997
+    },
+    {
+      "file": "shakespeare_train.txt",
+      "bytes": 1003854,
+      "sha256": "a9e24e23a1ec77744dad26844bfd5a09b6e041954e1eef0000e7f24cba6db735",
+      "characters": 1003854
+    },
+    {
+      "file": "shakespeare_val.txt",
+      "bytes": 111540,
+      "sha256": "c54f3753a4e6e3c3d1759212815a7caf826e68a33021b25312984400bed40a1f",
+      "characters": 111540
+    }
+  ],
+  "row_counts": {
+    "nsmc_train": {
+      "raw": 150000,
+      "cleaned": 149995,
+      "train": 135032,
+      "val": 14963
+    },
+    "nsmc_test": {
+      "raw": 50000,
+      "cleaned": 49997
+    }
+  },
+  "dropped_empty": {
+    "nsmc_train": 5,
+    "nsmc_test": 3
+  },
+  "duplicate_text_count": 3813,
+  "both_label_text_count": 157,
+  "text_groups": 146182
+}

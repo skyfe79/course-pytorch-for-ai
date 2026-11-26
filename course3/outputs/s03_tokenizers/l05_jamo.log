@@ -14,3 +14,25 @@ Compatibility jamo:
 'ㅋ' (U+314B): NFD unchanged: True, in vocabulary: True, ID: 334
 'ㅠ' (U+3160): NFD unchanged: True, in vocabulary: True, ID: 352
 Distinct entries: 'ㅋ' (U+314B) ID: 334 | 'ᄏ' (U+110F) ID: 130; different IDs: True
+
+Sample: 정말 재밌다
+Restored: 정말 재밌다
+Normalization round trip matches: True
+Encoded: [127, 138, 175, 121, 134, 162, 4, 127, 135, 121, 154, 174, 118, 134]
+Decoded and restored: 정말 재밌다
+Contains <UNK>: False
+Encoding round trip matches: True
+
+Review: 9가지의 의미를 다 알아야 하는 이 불편함...국내 개봉작이니. 원작을 보아야 하는 의무감이 생김.
+Syllable tokens: 55
+Jamo tokens: 108
+Jamo/syllable ratio: 1.96
+
+Whole NSMC train text:
+Total syllable tokens: 4,753,576
+Total jamo tokens: 9,679,543
+Jamo/syllable ratio: 2.04
+
+Context window: 64 tokens
+Syllable original characters per window: 64
+Jamo original characters per window: 31.4

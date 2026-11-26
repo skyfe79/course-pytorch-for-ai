@@ -2,6 +2,7 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
+from torch.nn.utils.rnn import pack_padded_sequence
 
 from common.device import get_device
 from common.seed import set_seed
@@ -25,6 +26,28 @@ def classification_step_fn(model, batch, device):
     return loss, {"acc": acc}
 
 
+@torch.no_grad()
+def check_last_step(model, batch):
+    model.cpu()
+    model.eval()
+    ids, _, lengths, _ = batch
+    print(f"model.gru.dropout: {model.gru.dropout}")
+    print(f"model.training: {model.training}")
+    gathered = model.last_step(ids, lengths)
+    packed = pack_padded_sequence(
+        model.embedding(ids), lengths.cpu(), batch_first=True,
+        enforce_sorted=False,
+    )
+    _, h_n = model.gru(packed)
+    torch.testing.assert_close(
+        gathered, h_n[-1], rtol=1e-5, atol=1e-6
+    )
+    print(
+        f"assert_close(gathered, h_n[-1]): OK "
+        f"({gathered.shape}, {h_n[-1].shape})"
+    )
+
+
 def main():
     set_seed(0)
     device = get_device()
@@ -32,6 +55,7 @@ def main():
     checkpoint_dir = Path("checkpoints/s04_sentiment/nsmc_sentiment")
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     summaries = []
+    models = {}
     for name, classifier in (
         ("bag", BagOfEmbeddings),
         ("gru", GRUClassifier),
@@ -64,12 +88,15 @@ def main():
         )
         best = min(history, key=lambda row: row["val_loss"])
         summaries.append((name, best))
+        models[name] = model
     for name, best in summaries:
         print(
             f"{name}: best epoch {best['epoch']}, "
             f"val_acc {best['val_acc']:.4f}, "
             f"val_loss {best['val_loss']:.4f}"
         )
+    print()
+    check_last_step(models["gru"], next(iter(val_loader)))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+$ uv run python -m s07_gpt.l07_weight_tying
+vocab_size: 69, d_model: 192
+tok_emb.weight shape: (69, 192)
+lm_head.weight shape: (69, 192)
+logits shape: (2, 8, 69)

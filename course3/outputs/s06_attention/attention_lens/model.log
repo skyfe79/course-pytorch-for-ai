@@ -1,0 +1,6 @@
+before training
+input shape: (4, 7)
+logits shape: (4, 7, 8)
+weights shape: (4, 4, 7, 7)
+parameters: 6696
+all rows sum to 1: True

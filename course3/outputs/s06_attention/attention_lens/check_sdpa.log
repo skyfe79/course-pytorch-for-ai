@@ -1,0 +1,10 @@
+inputs: q=torch.float32, k=torch.float32, v=torch.float32
+outputs: manual=torch.float32, sdpa=torch.float32, boolean mask=torch.float32
+causal sdpa max abs diff: 1.43051147e-06
+causal sdpa: assert_close passed
+boolean mask max abs diff: 1.43051147e-06
+boolean mask: assert_close passed
+logits: manual=torch.float32, sdpa=torch.float32
+logits max abs diff: 7.62939453e-06
+logits: assert_close passed
+all last-position predictions match: True

@@ -1,0 +1,26 @@
+$ uv run python -m s05_lm.l05_unseen_context
+V (distinct training characters): 65
+Train characters: 1,003,854
+Validation characters: 111,540
+
+Training coverage and validation unseen occurrences:
+ n            V**n Train distinct     Coverage  Val unseen %
+ 1              65             65    100.0000%       0.0000%
+ 2           4,225          1,380     32.6627%       0.1677%
+ 3         274,625         11,228      4.0885%       1.3924%
+ 4      17,850,625         48,539      0.2719%       4.2031%
+ 5   1,160,290,625        133,293      0.0115%      10.1169%
+ 6  75,418,890,625        264,623      0.0004%      20.7997%
+
+Validation distinct contexts:
+ n   Val distinct  Unseen distinct     Unseen %
+ 1             61                0      0.0000%
+ 2          1,030               23      2.2330%
+ 3          6,467              328      5.0719%
+ 4         19,911            2,173     10.9136%
+ 5         39,043            7,728     19.7936%
+ 6         57,890           18,690     32.2854%
+
+First unseen 4-character context in validation:
+  position 39: 'sta.'
+  line: 'Good morrow, neighbour Baptista.'

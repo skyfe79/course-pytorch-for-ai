@@ -1,0 +1,26 @@
+$ uv run python -m s05_lm.l07_cross_entropy
+Coin (bits):
+  -log2 q[0]: 0.152
+  -log2 q[1]: 3.322
+  H(p): 1.000
+  H(p, q): 1.737
+  KL(p||q): 0.737
+  H(p) + KL(p||q): 1.737
+  H(p, q) equals H(p) + KL(p||q): True
+  KL(p||p): 0.000
+
+PyTorch cross entropy:
+  F.cross_entropy: 1.2040 nats
+  Converted loss: 1.7370 bits
+
+Unit conversion:
+  2.5 nats: 3.6067 bits per character
+  1,000,000 characters: 450,842 bytes
+  1,000,000 characters: 450.8 KB
+
+Tiny Shakespeare (bigram, alpha=1.0):
+  Train mean NLL: 2.4546 nats, 3.5412 bits per character
+  Val mean NLL: 2.4819 nats, 3.5806 bits per character
+  Train unigram entropy: 4.7740 bits per character
+  Bigram val: 3.5806 bits per character
+  Bits saved per character: 1.1934

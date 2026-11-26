@@ -1,0 +1,26 @@
+$ uv run python -m s05_lm.l02_chain_rule
+Conditional probability table:
+'<BOS>': {'a': 0.6, 'b': 0.4}
+'a': {'a': 0.2, 'b': 0.3, '<EOS>': 0.5}
+'b': {'a': 0.5, 'b': 0.3, '<EOS>': 0.2}
+
+Short string: 'ab'
+P('a' | '<BOS>') = 0.6
+P('b' | 'a') = 0.3
+P('<EOS>' | 'b') = 0.2
+Product without EOS (0.6 * 0.3): 0.18
+Product with EOS: 0.036000
+Log-sum with EOS: -3.324236
+exp(log-sum): 0.036000
+Product equals exp(log-sum): True
+
+Long string length: 150
+Float32 product: 0.0
+Float64 product: 3.864e-63
+Log-sum: -143.7111
+
+150 tokens, each with probability 1/2:
+Float32 (1/2)^150: 0.0
+Smallest positive float32 (2^-149): 1.401e-45
+Float32 2^-150: 0.0
+Log-sum: -103.9721; -150 * ln 2: -103.9721

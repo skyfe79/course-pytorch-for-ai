@@ -1,0 +1,8 @@
+device: mps
+B=4  h=4  d=64  float32
+memory: sampled current_allocated_memory (mps, no peak counter)
+   T   time ms  ratio   mem MiB  ratio  one table MiB
+ 256      0.29      -       5.0      -           0.25
+ 512      1.23  x4.20      18.0  x3.60           1.00
+1024      4.20  x3.42      68.0  x3.78           4.00
+2048     16.06  x3.82     264.0  x3.88          16.00

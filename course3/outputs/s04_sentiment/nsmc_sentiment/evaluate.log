@@ -1,0 +1,7 @@
+device: mps
+test rows: 49997
+test positive-label fraction: 0.5035
+model  test_acc
+bag    0.7886
+gru    0.8583
+lstm   0.8607

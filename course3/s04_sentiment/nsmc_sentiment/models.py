@@ -59,6 +59,27 @@ class LSTMClassifier(nn.Module):
         return self.linear(self.last_step(ids, lengths)).squeeze(-1)
 
 
+CLASSIFIERS = {
+    "bag": BagOfEmbeddings,
+    "gru": GRUClassifier,
+    "lstm": LSTMClassifier,
+}
+
+
+def load_classifier(name, device):
+    checkpoint = torch.load(
+        f"checkpoints/s04_sentiment/nsmc_sentiment/{name}_best.pt",
+        map_location=device,
+        weights_only=True,
+    )
+    config = checkpoint["config"]
+    model = CLASSIFIERS[name](**config)
+    model.load_state_dict(checkpoint["model"])
+    model.to(device)
+    model.eval()
+    return model
+
+
 def main():
     set_seed(0)
     train_loader, _, tokenizer = make_loaders(batch_size=32)

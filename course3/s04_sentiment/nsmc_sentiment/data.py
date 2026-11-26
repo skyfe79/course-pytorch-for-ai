@@ -15,7 +15,7 @@ PAD_ID = TOKENIZER.pad_id
 
 
 def load_rows(split):
-    if split not in ("train", "val"):
+    if split not in ("train", "val", "test"):
         raise ValueError(f"Unknown split: {split!r}")
     path = Path(f"data/nsmc_{split}.tsv")
     with path.open(encoding="utf-8", newline="") as f:

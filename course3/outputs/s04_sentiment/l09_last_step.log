@@ -1,0 +1,11 @@
+padded:
+tensor([[5, 8, 9, 0, 0],
+        [4, 5, 6, 7, 8],
+        [6, 4, 0, 0, 0]])
+lengths: tensor([3, 5, 2])
+output.shape: torch.Size([3, 5, 4])
+idx.shape: torch.Size([3, 1, 4])
+seq 0 (length 3): different
+seq 1 (length 5): same
+seq 2 (length 2): different
+assert_close(h_n[-1], output[:, -1]): OK

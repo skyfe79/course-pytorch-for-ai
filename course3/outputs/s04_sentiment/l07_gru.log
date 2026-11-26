@@ -8,3 +8,12 @@ assert_close(h_new, h_n[0]): OK
 z near 1: [0.999987, 0.999863, 0.999950, 0.999920]
 h_prev: [-0.6610, 1.3232, 0.0371, -0.2849]  h_new: [-0.6610, 1.3231, 0.0371, -0.2848]
 max |h_new - h_prev|: 9.703636e-05
+
+batch_first=True  input: torch.Size([2, 5, 3])
+batch_first=True  output: torch.Size([2, 5, 4])
+batch_first=True  h_n: torch.Size([1, 2, 4])
+h_n[-1]: torch.Size([2, 4])
+assert_close(output[:, -1], h_n[-1]): OK
+batch_first=False input: torch.Size([5, 2, 3])
+batch_first=False output: torch.Size([5, 2, 4])
+batch_first=False h_n: torch.Size([1, 2, 4])

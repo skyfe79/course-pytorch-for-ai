@@ -45,8 +45,36 @@ def gru_one_step():
     print(f"max |h_new - h_prev|: {(h_keep - h_prev).abs().max():.6e}")
 
 
+@torch.no_grad()
+def gru_shapes():
+    set_seed(0)
+    N, L, input_size, hidden_size = 2, 5, 3, 4
+    gru = nn.GRU(input_size, hidden_size, batch_first=True)
+    x = torch.randn(N, L, input_size)
+    output, h_n = gru(x)
+
+    print(f"batch_first=True  input: {x.shape}")
+    print(f"batch_first=True  output: {output.shape}")
+    print(f"batch_first=True  h_n: {h_n.shape}")
+    print(f"h_n[-1]: {h_n[-1].shape}")
+    torch.testing.assert_close(
+        output[:, -1], h_n[-1], rtol=1e-5, atol=1e-6
+    )
+    print("assert_close(output[:, -1], h_n[-1]): OK")
+
+    gru_time_first = nn.GRU(input_size, hidden_size)
+    gru_time_first.load_state_dict(gru.state_dict())
+    x_time_first = x.transpose(0, 1)
+    output_time_first, h_n_time_first = gru_time_first(x_time_first)
+    print(f"batch_first=False input: {x_time_first.shape}")
+    print(f"batch_first=False output: {output_time_first.shape}")
+    print(f"batch_first=False h_n: {h_n_time_first.shape}")
+
+
 def main():
     gru_one_step()
+    print()
+    gru_shapes()
 
 
 if __name__ == "__main__":

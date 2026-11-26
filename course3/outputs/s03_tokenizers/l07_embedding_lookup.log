@@ -1,0 +1,18 @@
+$ uv run python -m s03_tokenizers.l07_embedding_lookup
+Embedding weight shape (V rows, d columns): torch.Size([6, 4])
+Embedding weight table:
+tensor([[-1.1258, -1.1524, -0.2506, -0.4339],
+        [ 0.8487,  0.6920, -0.3160, -2.1152],
+        [ 0.4681, -0.1577,  1.4437,  0.2660],
+        [ 0.1665,  0.8744, -0.1435, -0.1116],
+        [ 0.9318,  1.2590,  2.0050,  0.0537],
+        [ 0.6181, -0.4128, -0.8411, -2.3160]])
+Input IDs: tensor([3, 0, 3])
+Input shape: torch.Size([3])
+Output shape (input shape followed by d): torch.Size([3, 4])
+Lookup output:
+tensor([[ 0.1665,  0.8744, -0.1435, -0.1116],
+        [-1.1258, -1.1524, -0.2506, -0.4339],
+        [ 0.1665,  0.8744, -0.1435, -0.1116]])
+Lookup equals indexed weight rows: True
+Repeated ID returns the same row: True

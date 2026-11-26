@@ -1,0 +1,44 @@
+$ uv run python -m s03_tokenizers.l03_char_tokenizer
+
+Tiny Shakespeare train vocabulary size: 65
+'\n' -> 0
+' ' -> 1
+'!' -> 2
+'$' -> 3
+'&' -> 4
+"'" -> 5
+',' -> 6
+'-' -> 7
+'.' -> 8
+'3' -> 9
+
+NSMC train vocabulary size: 2,942
+' ' -> 0
+'!' -> 1
+'"' -> 2
+'#' -> 3
+'$' -> 4
+'%' -> 5
+'&' -> 6
+"'" -> 7
+'(' -> 8
+')' -> 9
+
+Tiny Shakespeare sentence: First Citizen:
+Encoded: [18, 47, 56, 57, 58, 1, 15, 47, 58, 47, 64, 43, 52, 10]
+Decoded: First Citizen:
+Round trip matches: True
+
+NSMC sentence: 정말 재밌다
+Encoded: [2186, 1302, 0, 2155, 1417, 920]
+Decoded: 정말 재밌다
+Round trip matches: True
+
+NSMC JSON first 60 characters: [" ", "!", "\"", "#", "$", "%", "&", "'", "(", ")", "*", "+"
+NSMC JSON Hangul: 가", "각", "간", "갅", "갇", "갈", "갉", "감", "갑", "값", "갓", "갔", "
+
+Tiny Shakespeare loaded itos matches: True
+Tiny Shakespeare loaded stoi matches: True
+
+NSMC loaded itos matches: True
+NSMC loaded stoi matches: True

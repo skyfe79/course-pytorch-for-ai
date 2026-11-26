@@ -1,0 +1,13 @@
+$ uv run python -m s03_tokenizers.workbench.build
+Built en_char: size=69, path=s03_tokenizers/workbench/vocab/en_char.json
+Built ko_syllable: size=2946, path=s03_tokenizers/workbench/vocab/ko_syllable.json
+Built ko_jamo: size=555, path=s03_tokenizers/workbench/vocab/ko_jamo.json
+Reloaded en_char: size=69, size matches=True, vocab matches=True
+Special IDs (PAD, UNK, BOS, EOS): [0, 1, 2, 3]
+First ordinary entries: ['\n', ' ', '!', '$', '&', "'"]
+Reloaded ko_syllable: size=2946, size matches=True, vocab matches=True
+Special IDs (PAD, UNK, BOS, EOS): [0, 1, 2, 3]
+First ordinary entries: [' ', '!', '"', '#', '$', '%']
+Reloaded ko_jamo: size=555, size matches=True, vocab matches=True
+Special IDs (PAD, UNK, BOS, EOS): [0, 1, 2, 3]
+First ordinary entries: [' ', '!', '"', '#', '$', '%']

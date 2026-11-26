@@ -1,0 +1,10 @@
+x shape: (1, 6, 8)
+perm: tensor([2, 1, 0, 3, 5, 4])
+unmasked max abs diff: 5.96046448e-08
+unmasked assert_close passed
+original order: tensor([0, 1, 2, 3, 4, 5])
+swapped order: tensor([1, 0, 2, 3, 4, 5])
+masked last position max abs diff: 0.00000000e+00
+masked last position assert_close passed
+masked position 0 max abs diff: 7.39076734e-01
+masked position 1 max abs diff: 1.05922550e-01

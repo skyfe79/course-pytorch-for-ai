@@ -1,0 +1,4 @@
+x shape: (2, 8, 64)
+y shape: (2, 8, 64)
+same shape: True
+y - x equals attn(ln1(x)): True

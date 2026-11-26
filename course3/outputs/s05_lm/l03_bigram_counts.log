@@ -28,3 +28,17 @@ Train mean NLL without smoothing: 2.4519
 Val mean NLL without smoothing: inf
 Validation pairs unseen in train: 187
 First unseen validation pair: 'z' -> '!'
+
+Add-alpha smoothing:
+   alpha    train NLL      val NLL
+    0.00       2.4519          inf
+    0.01       2.4519       2.4875
+    0.10       2.4522       2.4838
+    1.00       2.4546       2.4819
+   10.00       2.4759       2.4968
+  100.00       2.6180       2.6307
+ 1000.00       3.1322       3.1412
+Uniform-model NLL (ln V = ln 65): 4.1744
+Smoothed rows sum to 1 (alpha=1.0): True
+Minimum probability (alpha=1.0): 6.52e-06
+Best alpha on val: 1.0, val NLL: 2.4819

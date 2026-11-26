@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 import torch
@@ -84,6 +85,33 @@ def show_probs(counts, train_ids, val_ids, chars):
     print(f"First unseen validation pair: {chars[prev]!r} -> {chars[cur]!r}")
 
 
+def smoothed_log_probs(counts, alpha):
+    smoothed = counts + alpha
+    probs = smoothed / smoothed.sum(dim=1, keepdim=True)
+    return probs.log()
+
+
+def show_smoothing(counts, train_ids, val_ids):
+    print("\nAdd-alpha smoothing:")
+    print(f"{'alpha':>8} {'train NLL':>12} {'val NLL':>12}")
+    results = []
+    for alpha in [0.0, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]:
+        log_probs = smoothed_log_probs(counts, alpha)
+        train_loss = mean_nll(log_probs, train_ids).item()
+        val_loss = mean_nll(log_probs, val_ids).item()
+        print(f"{alpha:8.2f} {train_loss:12.4f} {val_loss:12.4f}")
+        results.append((alpha, val_loss))
+
+    V = counts.shape[0]
+    print(f"Uniform-model NLL (ln V = ln {V}): {math.log(V):.4f}")
+    probs = smoothed_log_probs(counts, 1.0).exp()
+    matches = torch.allclose(probs.sum(dim=1), torch.ones(V))
+    print(f"Smoothed rows sum to 1 (alpha=1.0): {matches}")
+    print(f"Minimum probability (alpha=1.0): {probs.min().item():.2e}")
+    best_alpha, best_loss = min(results, key=lambda result: result[1])
+    print(f"Best alpha on val: {best_alpha}, val NLL: {best_loss:.4f}")
+
+
 def main():
     tok = load_tokenizers()["en_char"]
     chars = tok.vocab[OFFSET:]
@@ -97,6 +125,7 @@ def main():
     counts = count_pairs(train_ids, V)
     show_counts(counts, train_ids, chars)
     show_probs(counts, train_ids, val_ids, chars)
+    show_smoothing(counts, train_ids, val_ids)
 
 
 if __name__ == "__main__":

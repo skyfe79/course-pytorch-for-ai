@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from s03_tokenizers.workbench.normalize import normalize
 
 
@@ -27,6 +30,17 @@ class CharTokenizer:
 
     def decode(self, ids) -> str:
         return "".join(self.vocab[i] for i in ids)
+
+    def save(self, path):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
+            json.dump(self.vocab, f, ensure_ascii=False)
+
+    @classmethod
+    def load(cls, path):
+        with Path(path).open(encoding="utf-8") as f:
+            return cls(json.load(f))
 
     def __len__(self):
         return len(self.vocab)

@@ -37,6 +37,44 @@ class MeanPool(nn.Module):
         return e.sum(1) / count
 
 
+class BagClassifier(nn.Module):
+    def __init__(self, vocab_size, d, pad_id):
+        super().__init__()
+        self.pool = MeanPool(vocab_size, d, pad_id)
+        self.head = nn.Linear(d, 1)
+
+    def forward(self, ids):
+        return self.head(self.pool(ids)).squeeze(-1)
+
+
+def classifier_demo(ids, y, vocab_size, d, pad_id):
+    model = BagClassifier(vocab_size, d, pad_id)
+    logits = model(ids)
+    print(f"Logits shape: {logits.shape}")
+    print(f"Labels shape: {y.shape}")
+    loss_fn = nn.BCEWithLogitsLoss()
+    try:
+        loss_fn(logits, y)
+    except RuntimeError as error:
+        message = str(error).splitlines()[0]
+        print(f"Long target error: {message}")
+
+    loss = loss_fn(logits, y.float())
+    print(f"Float target loss: {loss.item():.4f}")
+    acc = ((logits > 0).long() == y).float().mean()
+    print(f"Batch accuracy: {acc.item():.4f}")
+    print(f"Sigmoid(0): {torch.sigmoid(torch.tensor(0.0)).item():.4f}")
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-2)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    with torch.no_grad():
+        loss_after = loss_fn(model(ids), y.float())
+    print(f"Loss before step: {loss.item():.4f}")
+    print(f"Loss after step: {loss_after.item():.4f}")
+
+
 def main():
     set_seed(0)
     torch.set_printoptions(precision=4)
@@ -68,6 +106,7 @@ def main():
     without_clamp = pad_embeddings.sum(1) / pad_mask.sum(1, keepdim=True)
     print(f"All PAD without clamp: {without_clamp.detach()}")
     print(f"All PAD with MeanPool: {pool(pad_ids).detach()}")
+    classifier_demo(ids, y, len(tok), d, tok.pad_id)
 
 
 if __name__ == "__main__":

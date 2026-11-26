@@ -6,3 +6,11 @@ Sentence vectors shape: torch.Size([8, 8])
 Row 0 equals unpadded mean: True
 All PAD without clamp: tensor([[nan, nan, nan, nan, nan, nan, nan, nan]])
 All PAD with MeanPool: tensor([[0., 0., 0., 0., 0., 0., 0., 0.]])
+Logits shape: torch.Size([8])
+Labels shape: torch.Size([8])
+Long target error: result type Float can't be cast to the desired output type Long
+Float target loss: 0.6665
+Batch accuracy: 0.3750
+Sigmoid(0): 0.5000
+Loss before step: 0.6665
+Loss after step: 0.6606

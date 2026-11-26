@@ -1,0 +1,15 @@
+  L    d      formula       actual     diff  diff / actual
+  2   64      119,104      120,896    1,792          1.48%
+  4  128      828,032      834,944    6,912          0.83%
+  6  192    2,716,608    2,731,968   15,360          0.56%
+  8  256    6,374,656    6,401,792   27,136          0.42%
+ 12  384   21,358,464   21,419,136   60,672          0.28%
+Parameter state (weight 4 + grad 4 + AdamW 8 = 16 bytes per parameter): 43.7 MB
+device: mps
+Tokens per step: 8,192
+Seconds per step: 0.098
+FLOPs per step: 1.34e+11
+Measured FLOP/s: 1.37e+12
+Total tokens: 40,960,000
+Total FLOPs: 6.71e+14
+Estimated training time: 8.2 min

@@ -1,0 +1,15 @@
+ModelConfig(vocab_size=69, block_size=256, d_model=192, n_heads=6, n_layers=6, dropout=0.1)
+head_dim: 32
+ValueError: d_model 190 is not divisible by n_heads 6
+contract checks passed
+
+Formula params: 2,716,608
+Numel total: 2,731,968
+Parameter state (16 bytes per parameter): 43.7 MB
+Attention weights per layer (float32): 50.3 MB
+
+device: mps
+Seconds per step: 0.098
+Time budget: 10 min
+max_steps: 6,000
+eval_interval: 300

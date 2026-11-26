@@ -1,0 +1,50 @@
+$ uv run python -m s05_lm.l12_temperature_entropy
+Three logits: [2.0, 1.0, 0.0]
+       T          Probabilities   Entropy (bits)
+    0.50       0.87, 0.12, 0.02           0.6363
+    1.00       0.67, 0.24, 0.09           1.2009
+    2.00       0.51, 0.31, 0.19           1.4718
+Uniform upper bound log2(3): 1.5850 bits
+
+Near the temperature limits:
+    0.05       1.00, 0.00, 0.00           0.0000
+  100.00       0.34, 0.33, 0.33           1.5849
+
+Vocabulary size V: 65
+Context character: ' '
+Top 5 next characters at T = 1.0:
+  't': 0.1408
+  'a': 0.0786
+  's': 0.0715
+  'h': 0.0706
+  'm': 0.0625
+
+Space-context entropy:
+       T   Entropy (bits)    Largest probability
+    0.25           1.6074                 0.7375
+    0.50           3.4426                 0.3372
+    0.75           4.1328                 0.2001
+    1.00           4.5367                 0.1408
+    1.50           5.0177                 0.0892
+    2.00           5.2914                 0.0667
+    4.00           5.7348                 0.0376
+Uniform upper bound log2(V): 6.0224 bits
+
+Tail mass before top-k filtering:
+Expected tail draws: 200 draws from the same space context
+   k   Tail T=1.0   200 * tail T=1.0   Tail T=0.5   Tail T=2.0
+   1       0.8592              171.8       0.6628       0.9333
+   3       0.7091              141.8       0.4708       0.8359
+   5       0.5760              115.2       0.3198       0.7443
+  10       0.3400               68.0       0.1246       0.5519
+  20       0.0862               17.2       0.0071       0.2717
+  40       0.0091                1.8       0.0002       0.0578
+
+Top-k normalization at T = 1.0, k = 10:
+Probability sum after top-k: 1.000000
+Kept-entry scale factor 1 / (1 - tail): 1.515172
+Top-1 probability before: 0.140811
+Top-1 probability after: 0.213353
+Top-1 before * scale: 0.213353
+
+Saved figure: outputs/s05_lm/l12_temperature_entropy.png

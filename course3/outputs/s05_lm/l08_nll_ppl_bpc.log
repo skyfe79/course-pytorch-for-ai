@@ -13,3 +13,15 @@ Tiny Shakespeare val (bigram, alpha=1.0):
   Perplexity: 11.9638
   Bits per token: 3.5806
   2 ** bits per token equals perplexity: True
+
+NSMC val (count bigram, alpha=0.1):
+  Common reviews: 14915
+  Set-aside reviews (UNK under either tokenizer): 48
+Tokenizer        V   Tokens    Chars NLL/token PPL/token Bits/token      BPC
+ko_syllable   2946   544089   544089    3.4498    31.49     4.9770   4.9770
+ko_jamo        555  1093432   544089    2.3810    10.82     3.4350   6.9032
+  Jamo / syllable token ratio: 2.01
+  Same character denominator: True
+  Set-aside reviews: UNK-replaced (not comparable)
+    ko_syllable: BPC 5.7693
+    ko_jamo: BPC 7.4479

@@ -2,7 +2,9 @@ import math
 
 import torch
 
-from s05_lm.lm_harness.lm_tools import get_batch, evaluate_bpc
+from common.seed import set_seed
+from s05_lm.lm_harness.lm_tools import get_batch, evaluate_bpc, generate
+from s05_lm.lm_harness.streams import load_stream
 
 
 def check_get_batch():
@@ -78,9 +80,55 @@ def check_evaluate_bpc():
     print(f"  BPC values are close: {math.isclose(hand_bpc, bpc)}")
 
 
+def check_real_streams():
+    set_seed(0)
+    for unit in ("en_char", "ko_syllable"):
+        tok, stream, n_chars = load_stream(unit, "val")
+        vocab_size = len(tok)
+        print(f"\nReal stream: {unit} val")
+        print(f"  Vocabulary size: {vocab_size}")
+        print(f"  Stream length: {len(stream)}")
+        print(f"  n_chars: {n_chars}")
+        print(f"  UNK tokens: {(stream == tok.unk_id).sum().item()}")
+        x, y = get_batch(stream, 4, 64, torch.Generator().manual_seed(0))
+        print(f"  x shape: {tuple(x.shape)}, y shape: {tuple(y.shape)}")
+        shifted = torch.equal(x[:, 1:], y[:, :-1])
+        print(f"  y is x shifted one position left: {shifted}")
+        log_probs = torch.full(
+            (vocab_size, vocab_size), -math.log(vocab_size),
+            dtype=torch.float64,
+        )
+        model = TableModel(log_probs)
+        bos_id = tok.bos_id if unit != "en_char" else None
+        bpc = evaluate_bpc(model, stream, 64, n_chars, bos_id=bos_id)
+        print(f"  Uniform BPC: {bpc:.12f}")
+        print(f"  log2 V: {math.log2(vocab_size):.12f}")
+        close = math.isclose(bpc, math.log2(vocab_size), rel_tol=1e-9)
+        print(f"  Uniform BPC is close to log2 V: {close}")
+        if unit == "en_char":
+            idx = torch.tensor([tok.encode("ROMEO:")], dtype=torch.int64)
+            output = generate(
+                model, idx, 40, 64,
+                generator=torch.Generator().manual_seed(1),
+            )
+            print(f"  Output shape: {tuple(output.shape)}")
+        else:
+            idx = torch.tensor([[tok.bos_id]], dtype=torch.int64)
+            output = generate(
+                model, idx, 40, 64, eos_id=tok.eos_id,
+                generator=torch.Generator().manual_seed(1),
+            )
+            print(f"  Generated length: {output.size(1) - idx.size(1)}")
+            ended_with_eos = output[0, -1].item() == tok.eos_id
+            print(f"  Ended with EOS: {ended_with_eos}")
+        print(f"  Decoded text: {tok.decode(output[0].tolist())!r}")
+    print("\nImported from lm_tools: get_batch, evaluate_bpc, generate")
+
+
 def main():
     check_get_batch()
     check_evaluate_bpc()
+    check_real_streams()
 
 
 if __name__ == "__main__":

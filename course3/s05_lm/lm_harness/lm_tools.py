@@ -28,3 +28,25 @@ def evaluate_bpc(model, data, block_size, n_chars, bos_id=None):
         ).item()
     model.train(was_training)
     return total / math.log(2) / n_chars
+
+
+@torch.no_grad()
+def generate(
+    model, idx, max_new_tokens, block_size, temperature=1.0,
+    top_k=None, eos_id=None, generator=None,
+):
+    was_training = model.training
+    model.eval()
+    for _ in range(max_new_tokens):
+        logits = model(idx[:, -block_size:])[:, -1, :]
+        logits = logits / temperature
+        if top_k is not None:
+            v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+            logits[logits < v[:, [-1]]] = -float("inf")
+        probs = F.softmax(logits, dim=-1)
+        nxt = torch.multinomial(probs, num_samples=1, generator=generator)
+        idx = torch.cat((idx, nxt), dim=1)
+        if eos_id is not None and nxt.item() == eos_id:
+            break
+    model.train(was_training)
+    return idx

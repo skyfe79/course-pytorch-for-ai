@@ -32,3 +32,32 @@ Hand-computable BPC:
   Hand BPC (bits / n_chars): 1.200000000000
   evaluate_bpc: 1.200000000000
   BPC values are close: True
+
+Real stream: en_char val
+  Vocabulary size: 69
+  Stream length: 111540
+  n_chars: 111539
+  UNK tokens: 0
+  x shape: (4, 64), y shape: (4, 64)
+  y is x shifted one position left: True
+  Uniform BPC: 6.108524456778
+  log2 V: 6.108524456778
+  Uniform BPC is close to log2 V: True
+  Output shape: (1, 46)
+  Decoded text: 'ROMEO:<PAD>-iv?UmK<EOS>UMkgWZvrHVrm&<EOS>sGNc lVf,IvyOCmkt'
+
+Real stream: ko_syllable val
+  Vocabulary size: 2946
+  Stream length: 561959
+  n_chars: 546996
+  UNK tokens: 67
+  x shape: (4, 64), y shape: (4, 64)
+  y is x shifted one position left: True
+  Uniform BPC: 11.524541715037
+  log2 V: 11.524541715036
+  Uniform BPC is close to log2 V: True
+  Generated length: 40
+  Ended with EOS: False
+  Decoded text: '<BOS>띰욕湖火꼭쨰훋춤께드할격췃륭ㅘH종<믄녈훌쑹춋률퐈및썹메든늑셈엷샵뵜젓훓렝핸꼳잰'
+
+Imported from lm_tools: get_batch, evaluate_bpc, generate

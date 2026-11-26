@@ -10,3 +10,16 @@ NFD  len=2  [U+1112, U+1161]  utf-8=6 bytes
 NFC == NFD: False
 jamo  len=1  [U+314B]  utf-8=3 bytes
 NFD(ㅋ) == ㅋ: True
+word 1: 한글
+word 2: 한글
+unique words before: 2
+unique words after: 1
+mixed NFC: False
+normalized NFC: True
+unique characters before: 9
+unique characters after: 3
+NSMC NFC: True
+NSMC characters: 6240423
+NSMC utf-8 bytes: 13158235
+Shakespeare characters: 1003854
+Shakespeare utf-8 bytes: 1003854

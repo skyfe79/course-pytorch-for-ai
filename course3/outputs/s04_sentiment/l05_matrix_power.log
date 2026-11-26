@@ -1,0 +1,8 @@
+Matrix target rho=0.9: rho(W)=0.899999 norm k=50=4.887856e-03 growth factor=0.899998
+Matrix target rho=1.0: rho(W)=1.000000 norm k=50=9.484032e-01 growth factor=0.999998
+Matrix target rho=1.1: rho(W)=1.099999 norm k=50=1.113339e+02 growth factor=1.099998
+Saved: outputs/s04_sentiment/l05_matrix_power.png
+RNN original: rho(W_h)=0.730107 measured factor per step=0.702053 first=3.408619e-03 last=2.828427e+00
+RNN target 0.9: rho(W_h)=0.900000 measured factor per step=0.859967 first=1.609512e-01 last=2.828427e+00
+RNN target 1.0: rho(W_h)=1.000000 measured factor per step=0.944159 first=9.493062e-01 last=2.828427e+00
+RNN target 1.1: rho(W_h)=1.100001 measured factor per step=0.996252 first=2.633680e+00 last=2.828427e+00

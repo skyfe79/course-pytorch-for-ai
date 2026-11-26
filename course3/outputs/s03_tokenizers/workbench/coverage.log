@@ -1,0 +1,5 @@
+$ uv run python -m s03_tokenizers.workbench.coverage
+en_char: ranked units=65, k=10: 61.0561%, k=50: 99.1510%, final coverage=100.0000%
+ko_syllable: ranked units=2942, k=10: 35.7626%, k=50: 59.5219%, k=100: 72.3775%, k=1000: 99.4367%, final coverage=99.9874%
+ko_jamo: ranked units=551, k=10: 54.2488%, k=50: 97.3605%, k=100: 99.6661%, final coverage=99.9981%
+Saved: outputs/s03_tokenizers/workbench/coverage.png

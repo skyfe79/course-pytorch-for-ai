@@ -1,0 +1,15 @@
+$ uv run python -m s05_lm.l08_nll_ppl_bpc
+Uniform model (ko_syllable):
+  V: 2946
+  Mean NLL: 7.9882 nats
+  ln V: 7.9882
+  Perplexity: 2946.00
+  Bits per token: 11.5245
+  log2 V: 11.5245
+
+Tiny Shakespeare val (bigram, alpha=1.0):
+  Scored tokens: 111539
+  Mean NLL: 2.4819 nats
+  Perplexity: 11.9638
+  Bits per token: 3.5806
+  2 ** bits per token equals perplexity: True

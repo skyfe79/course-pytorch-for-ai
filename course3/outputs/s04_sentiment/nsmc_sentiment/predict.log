@@ -1,0 +1,13 @@
+device: mps
+review: 정말 재미있고 감동적인 영화였다
+<UNK> count: 0
+sentiment: positive, logit: 4.0763
+review: 너무 지루하고 재미없는 최악의 영화
+<UNK> count: 0
+sentiment: negative, logit: -7.0770
+review: 배우 연기는 좋은데 이야기가 너무 지루했다
+<UNK> count: 0
+sentiment: negative, logit: -6.0133
+review: 👍👍 최고의 영화
+<UNK> count: 2
+sentiment: positive, logit: 3.2447

@@ -1,0 +1,10 @@
+train rows: 135032
+val rows: 14963
+vocabulary size: 2946, PAD_ID: 0
+padded.shape: torch.Size([4, 27])
+mask.shape: torch.Size([4, 27])
+lengths: [15, 27, 15, 13]
+labels: [1, 0, 1, 0]
+padded[0]: [2394, 4, 639, 1526, 2225, 536, 4, 1494, 4, 2007, 2864, 4, 2137, 912, 924, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+mask[0]: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+val <UNK> tokens: 67

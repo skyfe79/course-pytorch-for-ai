@@ -1,6 +1,14 @@
 idx: tensor([[35, 22,  7, 50, 35, 63, 40, 55]])
 perm: tensor([2, 0, 4, 3, 5, 6, 1, 7])
 output shape: (1, 8, 16)
-max abs diff: 8.94069672e-08
-allclose: True
-assert_close passed
+tok_emb(idx) shape: (1, 8, 16)
+pos_emb(pos) shape: (8, 16)
+sum shape: (1, 8, 16)
+pos: tensor([0, 1, 2, 3, 4, 5, 6, 7])
+max abs diff: 4.87198174e-01
+allclose: False
+shuffled output matches: False
+long_idx shape: (1, 9)
+pos_emb rows: 8
+IndexError: index out of range in self
+largest position id: 8; valid ids: 0..7

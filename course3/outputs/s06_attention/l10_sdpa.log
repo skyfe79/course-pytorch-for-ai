@@ -1,0 +1,8 @@
+== same inputs, dropout off ==
+inputs: q=torch.float32, k=torch.float32, v=torch.float32
+outputs: manual=torch.float32, sdpa=torch.float32
+cpu max abs diff: 2.98023224e-07
+assert_close passed
+device: mps
+mps max abs diff: 2.38418579e-07
+AssertionError: The values for attribute 'dtype' do not match: torch.float32 != torch.float64.

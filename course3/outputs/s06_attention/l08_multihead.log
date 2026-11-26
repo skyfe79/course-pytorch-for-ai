@@ -1,0 +1,10 @@
+x shape: (2, 8, 32)
+head_dim: 8
+q shape: (2, 8, 32)
+q view shape: (2, 8, 4, 8)
+q heads shape: (2, 4, 8, 8)
+same storage: True
+split is contiguous: False
+head 1 equals q[:, :, 8:16]: True
+k heads shape: (2, 4, 8, 8)
+v heads shape: (2, 4, 8, 8)

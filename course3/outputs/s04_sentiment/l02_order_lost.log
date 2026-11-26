@@ -1,0 +1,13 @@
+$ uv run python -m s04_sentiment.l02_order_lost
+Training accuracy: 0.8230
+Row 0 IDs before: [29, 487, 2283, 2124, 4, 2124, 1412, 1279, 4, 924]
+Row 0 IDs after:  [4, 898, 592, 18, 1922, 4, 2114, 18, 506, 2783]
+Padding unchanged: True
+Original probabilities: tensor([0.4208, 0.3104, 0.8394, 0.7832])
+Shuffled probabilities: tensor([0.4208, 0.3104, 0.8394, 0.7832])
+assert_close passed
+Review '지루하지 않고 재밌다' IDs: [2283, 1251, 2783, 2283, 4, 1926, 564, 4, 2159, 1421, 924]
+Review '재밌지 않고 지루하다' IDs: [2159, 1421, 2283, 4, 1926, 564, 4, 2283, 1251, 2783, 924]
+Same sorted IDs: True
+Pair probabilities: 0.8744, 0.8744
+Pair probabilities equal: True

@@ -9,9 +9,13 @@ from s05_lm.l11_exposure_bias import BigramLM, train_model
 
 
 @torch.no_grad()
-def generate(model, idx, max_new_tokens, block_size, generator=None):
+def generate(
+    model, idx, max_new_tokens, block_size, temperature=1.0,
+    generator=None,
+):
     for _ in range(max_new_tokens):
         logits = model(idx[:, -block_size:])[:, -1, :]
+        logits = logits / temperature
         probs = F.softmax(logits, dim=-1)
         nxt = torch.multinomial(probs, num_samples=1, generator=generator)
         idx = torch.cat((idx, nxt), dim=1)
@@ -55,6 +59,18 @@ def show_plain_sampling(model, tok, idx, block_size):
     print(tok.decode(output[0].tolist()))
 
 
+def compare_temperatures(model, tok, idx, block_size):
+    for temperature in [0.5, 1.0, 1.5]:
+        output = generate(
+            model, idx, 200, block_size, temperature=temperature,
+            generator=torch.Generator().manual_seed(1),
+        )
+        generated = tok.decode(output[0, idx.size(1):].tolist())
+        print(f"\nTemperature {temperature}")
+        print(f"Distinct generated characters: {len(set(generated))}")
+        print(tok.decode(output[0].tolist()))
+
+
 def main():
     set_seed(0)
     block_size = 32
@@ -65,6 +81,7 @@ def main():
     print(f"Prompt shape: {tuple(idx.shape)}")
     show_one_step(model, tok, idx, block_size)
     show_plain_sampling(model, tok, idx, block_size)
+    compare_temperatures(model, tok, idx, block_size)
 
 
 if __name__ == "__main__":

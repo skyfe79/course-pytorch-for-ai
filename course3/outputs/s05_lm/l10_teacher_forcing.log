@@ -1,0 +1,16 @@
+$ uv run python -m s05_lm.l10_teacher_forcing
+Vocabulary size: 69
+x shape: (4, 8), y shape: (4, 8)
+Bigram logits shape: (4, 8, 69)
+Bigram loss: 4.1826
+Bigram per-position loss shape: (4, 8)
+Bigram row 0 losses: [4.0738, 4.3501, 4.1823, 4.0846, 4.2780, 4.2098, 4.0387, 4.2285]
+RNN per-step logits shape: (4, 69)
+RNN stacked logits shape: (4, 8, 69)
+RNN loop steps: 8
+RNN loss: 4.2015
+RNN per-position loss shape: (4, 8)
+RNN row 0 losses: [4.1742, 4.2031, 3.9042, 4.0680, 4.5404, 4.3555, 4.3689, 4.1345]
+Row 0: x[0, 1:] equals y[0, :-1]: True
+Row 0: wrong predictions before next input: 6/7
+Both models use true input tokens; predictions are not fed back.

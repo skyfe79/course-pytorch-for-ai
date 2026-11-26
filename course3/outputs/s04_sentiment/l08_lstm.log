@@ -6,3 +6,9 @@ num_layers=2
 output: torch.Size([2, 5, 4])
 h_n:    torch.Size([2, 2, 4])
 c_n:    torch.Size([2, 2, 4])
+
+output[:, -1]: torch.Size([2, 4])
+h_n[-1]:       torch.Size([2, 4])
+assert_close(output[:, -1], h_n[-1]): OK
+c_n[-1]:       torch.Size([2, 4])
+max |c_n[-1] - h_n[-1]|: 0.277795

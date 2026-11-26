@@ -1,0 +1,29 @@
+x shape: (2, 8, 32)
+head_dim: 8
+q shape: (2, 8, 32)
+q view shape: (2, 8, 4, 8)
+q heads shape: (2, 4, 8, 8)
+same storage: True
+split is contiguous: False
+head 1 equals q[:, :, 8:16]: True
+k heads shape: (2, 4, 8, 8)
+v heads shape: (2, 4, 8, 8)
+
+weights shape: (2, 4, 8, 8)
+y shape: (2, 8, 32)
+output shape equals input shape: True
+weights[0, 0]:
+tensor([[1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+        [0.5430, 0.4570, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+        [0.3834, 0.3065, 0.3101, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+        [0.2088, 0.4646, 0.1786, 0.1480, 0.0000, 0.0000, 0.0000, 0.0000],
+        [0.1507, 0.1779, 0.2281, 0.2588, 0.1845, 0.0000, 0.0000, 0.0000],
+        [0.2819, 0.1912, 0.1082, 0.1126, 0.2056, 0.1005, 0.0000, 0.0000],
+        [0.1359, 0.1434, 0.1145, 0.1341, 0.2106, 0.1168, 0.1445, 0.0000],
+        [0.0941, 0.1197, 0.1311, 0.1666, 0.1201, 0.1710, 0.0804, 0.1169]])
+all rows sum to 1: True
+is contiguous after transpose: False
+view without contiguous: RuntimeError
+view size is not compatible with input tensor's size and stride (at least one dimension spans across two contiguous subspaces). Use .reshape(...) instead.
+merged shape after contiguous: (2, 8, 32)
+head 0 equals a separate head built from weight rows 0:8: True

@@ -1,0 +1,8 @@
+x shape: (8, 16, 64)
+blocks: 12
+pre-ln grad at output: 0.054560
+pre-ln grad at input: 0.119860
+pre-ln input / output: 2.1969
+post-ln grad at output: 0.031430
+post-ln grad at input: 0.022379
+post-ln input / output: 0.7120

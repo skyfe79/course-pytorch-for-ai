@@ -1,0 +1,45 @@
+$ uv run python -m s05_lm.l06_entropy
+Known entropies (bits):
+  Fair coin: 1.000
+  Biased coin: 0.469
+  Fair die: 2.585
+  Uniform over 65: 6.022
+  Coin with a zero entry: 1.000
+  log2(65): 6.022
+
+Single-event information content:
+  p = 1/2: 1.000 bits
+  p = 1/8: 3.000 bits
+  p = 1: 0.000 bits
+
+Tiny Shakespeare (train):
+  Characters: 1,003,854
+  Distinct characters V: 65
+  Unigram entropy: 4.7740 bits
+  Uniform maximum log2(V): 6.0224 bits
+  5 most frequent characters:
+    ' ': p = 0.15268655, -log2 p = 2.7114 bits
+    'e': p = 0.08516776, -log2 p = 3.5535 bits
+    't': p = 0.06015217, -log2 p = 4.0552 bits
+    'o': p = 0.05929249, -log2 p = 4.0760 bits
+    'a': p = 0.04952712, -log2 p = 4.3356 bits
+  3 rarest characters:
+    '$': p = 0.00000100, -log2 p = 19.9371 bits
+    '&': p = 0.00000299, -log2 p = 18.3522 bits
+    '3': p = 0.00002690, -log2 p = 15.1822 bits
+
+NSMC (train):
+  Characters: 4,753,576
+  Distinct characters V: 2,942
+  Unigram entropy: 7.2688 bits
+  Uniform maximum log2(V): 11.5226 bits
+  5 most frequent characters:
+    ' ': p = 0.18695483, -log2 p = 2.4192 bits
+    '.': p = 0.04565847, -log2 p = 4.4530 bits
+    '이': p = 0.02595709, -log2 p = 5.2677 bits
+    '다': p = 0.02082432, -log2 p = 5.5856 bits
+    '는': p = 0.01709261, -log2 p = 5.8705 bits
+  3 rarest characters:
+    '쟞': p = 0.00000021, -log2 p = 22.1806 bits
+    '눊': p = 0.00000021, -log2 p = 22.1806 bits
+    '☻': p = 0.00000021, -log2 p = 22.1806 bits

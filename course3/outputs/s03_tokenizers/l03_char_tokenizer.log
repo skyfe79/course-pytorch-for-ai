@@ -23,3 +23,13 @@ NSMC train vocabulary size: 2,942
 "'" -> 7
 '(' -> 8
 ')' -> 9
+
+Tiny Shakespeare sentence: First Citizen:
+Encoded: [18, 47, 56, 57, 58, 1, 15, 47, 58, 47, 64, 43, 52, 10]
+Decoded: First Citizen:
+Round trip matches: True
+
+NSMC sentence: 정말 재밌다
+Encoded: [2186, 1302, 0, 2155, 1417, 920]
+Decoded: 정말 재밌다
+Round trip matches: True

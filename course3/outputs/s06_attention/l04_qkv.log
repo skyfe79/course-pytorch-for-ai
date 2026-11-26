@@ -1,0 +1,12 @@
+$ uv run python -m s06_attention.l04_qkv
+x shape: (4, 8, 32)
+query weight shape: (16, 32)
+key weight shape: (16, 32)
+value weight shape: (16, 32)
+q shape: (4, 8, 16)
+k shape: (4, 8, 16)
+v shape: (4, 8, 16)
+query and key weights equal: False
+query and value weights equal: False
+key and value weights equal: False
+q equals k for the same x: False

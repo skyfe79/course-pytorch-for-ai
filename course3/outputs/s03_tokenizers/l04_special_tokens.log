@@ -37,3 +37,19 @@ First ordinary characters:
 "'" -> 11
 '(' -> 12
 ')' -> 13
+
+NSMC text: 이 영화 정말 최고 😀
+Encoded: [2127, 4, 2007, 2864, 4, 2190, 1306, 4, 2454, 564, 4, 1]
+Decoded: 이 영화 정말 최고 <UNK>
+Round trip matches: False
+
+NSMC text: 정말 재밌다
+Encoded: [2190, 1306, 4, 2159, 1421, 924]
+Decoded: 정말 재밌다
+Round trip matches: True
+
+Tiny Shakespeare validation UNK positions: 0
+Distinct unseen characters: 0
+
+NSMC validation UNK positions: 67
+Distinct unseen characters: 62

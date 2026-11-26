@@ -1,6 +1,10 @@
 import torch
 from torch import nn
-from torch.nn.utils.rnn import pad_sequence
+from torch.nn.utils.rnn import (
+    pack_padded_sequence,
+    pad_packed_sequence,
+    pad_sequence,
+)
 
 from common.seed import set_seed
 from s03_tokenizers.l04_special_tokens import SPECIALS
@@ -48,8 +52,32 @@ def gather_last_step():
     print("assert_close(h_n[-1], output[:, -1]): OK")
 
 
+@torch.no_grad()
+def packed_last_step():
+    embedding, rnn, padded, lengths = build_batch()
+    embedded = embedding(padded)
+    packed = pack_padded_sequence(
+        embedded, lengths.cpu(), batch_first=True, enforce_sorted=False
+    )
+    print(f"packed.sorted_indices: {packed.sorted_indices}")
+    packed_output, h_n = rnn(packed)
+    output, out_lengths = pad_packed_sequence(
+        packed_output, batch_first=True
+    )
+    print(f"h_n[-1].shape: {h_n[-1].shape}")
+    print(f"out_lengths: {out_lengths}")
+    print(f"output.shape: {output.shape}")
+
+    for i, length in enumerate(out_lengths.tolist()):
+        if length < output.size(1):
+            tail_max = output[i, length:].abs().max().item()
+            print(f"output[{i}, {length}:] abs max: {tail_max:.6f}")
+
+
 def main():
     gather_last_step()
+    print()
+    packed_last_step()
 
 
 if __name__ == "__main__":

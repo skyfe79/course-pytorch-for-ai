@@ -9,3 +9,10 @@ seq 0 (length 3): different
 seq 1 (length 5): same
 seq 2 (length 2): different
 assert_close(h_n[-1], output[:, -1]): OK
+
+packed.sorted_indices: tensor([1, 0, 2])
+h_n[-1].shape: torch.Size([3, 4])
+out_lengths: tensor([3, 5, 2])
+output.shape: torch.Size([3, 5, 4])
+output[0, 3:] abs max: 0.000000
+output[2, 2:] abs max: 0.000000

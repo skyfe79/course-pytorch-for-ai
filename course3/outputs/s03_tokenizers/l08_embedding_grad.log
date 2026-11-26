@@ -1,0 +1,49 @@
+$ uv run python -m s03_tokenizers.l08_embedding_grad
+Part A: gradient rows
+Vocabulary: [' ', 'd', 'e', 'h', 'l', 'o', 'r', 'w']
+Input IDs ('hello'): tensor([3, 2, 4, 4, 5])
+' ': tensor([0., 0., 0., 0.])
+'d': tensor([0., 0., 0., 0.])
+'e': tensor([1., 1., 1., 1.])
+'h': tensor([1., 1., 1., 1.])
+'l': tensor([2., 2., 2., 2.])
+'o': tensor([1., 1., 1., 1.])
+'r': tensor([0., 0., 0., 0.])
+'w': tensor([0., 0., 0., 0.])
+Raw gradient tensor:
+tensor([[0., 0., 0., 0.],
+        [0., 0., 0., 0.],
+        [1., 1., 1., 1.],
+        [1., 1., 1., 1.],
+        [2., 2., 2., 2.],
+        [1., 1., 1., 1.],
+        [0., 0., 0., 0.],
+        [0., 0., 0., 0.]])
+Non-zero rows: ['e', 'h', 'l', 'o']
+Exactly zero rows: [' ', 'd', 'r', 'w']
+'l' row: tensor([2., 2., 2., 2.])
+'h' row: tensor([1., 1., 1., 1.])
+'l' == 2 * 'h': True
+
+Part B: next-character training
+Texts: ['ax', 'bx', 'cy']
+Vocabulary: ['a', 'b', 'c', 'x', 'y']
+Input IDs: tensor([0, 1, 2])
+Target IDs: tensor([3, 3, 4])
+Shared context: 'a' -> 'x', 'b' -> 'x'; different: 'c' -> 'y'
+Cosine similarity BEFORE:
+            'a'      'b'      'c'      'x'
+   'a'   1.0000   0.0941  -0.3147  -0.7861
+   'b'   0.0941   1.0000   0.1350  -0.5689
+   'c'  -0.3147   0.1350   1.0000   0.4046
+   'x'  -0.7861  -0.5689   0.4046   1.0000
+Loss start: 1.3559
+Loss end: 0.0023
+Cosine similarity AFTER (250 SGD steps):
+            'a'      'b'      'c'      'x'
+   'a'   1.0000   0.5063  -0.4751  -0.9419
+   'b'   0.5063   1.0000  -0.1480  -0.6602
+   'c'  -0.4751  -0.1480   1.0000   0.6352
+   'x'  -0.9419  -0.6602   0.6352   1.0000
+'x' never used as input: True
+'x' row unchanged: True

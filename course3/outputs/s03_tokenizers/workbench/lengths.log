@@ -1,0 +1,4 @@
+$ uv run python -m s03_tokenizers.workbench.lengths
+ko_syllable: reviews=14963, mean=35.56, median=27, p95=108.00, max=152
+ko_jamo: reviews=14963, mean=72.46, median=55, p95=221.90, max=334
+Saved: outputs/s03_tokenizers/workbench/lengths.png

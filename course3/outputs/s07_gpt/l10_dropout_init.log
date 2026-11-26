@@ -1,0 +1,20 @@
+dropout: 0.1
+train mode training: True
+train equal: False
+train max abs diff: 1.38589501e+00
+eval mode training: False
+eval equal: True
+eval max abs diff: 0.00000000e+00
+dropout mode check passed
+
+residual proj std: 0.00577
+layer    default   std 0.02     scaled
+    0     1.4141     0.0284     0.0284
+    1     1.4308     0.0874     0.0370
+    2     1.4484     0.1258     0.0444
+    3     1.4643     0.1552     0.0507
+    4     1.4831     0.1855     0.0566
+    5     1.4975     0.2117     0.0613
+    6     1.5132     0.2347     0.0667
+logit    20.4756     0.2907     0.3104
+growth (layer 6 / layer 0): default 1.07x, std 0.02 8.27x, scaled 2.35x

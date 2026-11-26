@@ -12,6 +12,16 @@ def make_qkv_layers(C, head_size):
     return query, key, value
 
 
+def single_head_attention(q, k, v):
+    T = q.shape[1]
+    scores = q @ k.transpose(-2, -1)
+    tril = torch.tril(torch.ones(T, T))
+    scores = scores.masked_fill(tril == 0, float("-inf"))
+    wei = F.softmax(scores, dim=-1)
+    out = wei @ v
+    return scores, wei, out
+
+
 def main():
     set_seed(1337)
     torch.set_printoptions(precision=4, linewidth=100, sci_mode=False)
@@ -36,6 +46,17 @@ def main():
     print(f"query and value weights equal: {query_value_equal}")
     print(f"key and value weights equal: {key_value_equal}")
     print(f"q equals k for the same x: {torch.equal(q, k)}")
+
+    scores, wei, out = single_head_attention(q, k, v)
+    print(f"scores shape: {tuple(scores.shape)}")
+    print(f"wei shape: {tuple(wei.shape)}")
+    print(f"out shape: {tuple(out.shape)}")
+    print(f"wei[0]:\n{wei[0]}")
+    print(f"wei row sums: {wei.sum(dim=-1)}")
+    future_is_zero = (wei.triu(1) == 0).all().item()
+    print(f"Future weights all zero: {future_is_zero}")
+    first_matches = torch.allclose(out[0, 0], v[0, 0])
+    print(f"out[0, 0] equals v[0, 0]: {first_matches}")
 
 
 if __name__ == "__main__":

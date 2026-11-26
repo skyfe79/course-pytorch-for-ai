@@ -1,0 +1,20 @@
+$ uv run python -m s03_tokenizers.l06_embedding_params
+Embedding dimension d: 128
+
+English char train vocabulary: 69 = 65 + 4
+Embedding weight shape: (69, 128), parameters: 8,832
+Linear weight shape: (69, 128), parameters: 8,832, bias parameters: 69
+Entrance + exit parameters: 17,733
+
+Korean syllable train vocabulary: 2,946 = 2,942 + 4
+Embedding weight shape: (2,946, 128), parameters: 377,088
+Linear weight shape: (2,946, 128), parameters: 377,088, bias parameters: 2,946
+Entrance + exit parameters: 757,122
+
+Korean jamo train vocabulary: 555 = 551 + 4
+Embedding weight shape: (555, 128), parameters: 71,040
+Linear weight shape: (555, 128), parameters: 71,040, bias parameters: 555
+Entrance + exit parameters: 142,635
+
+Korean syllable / English char embedding parameters: 42.7 times
+Korean syllable / Korean jamo embedding parameters: 5.3 times

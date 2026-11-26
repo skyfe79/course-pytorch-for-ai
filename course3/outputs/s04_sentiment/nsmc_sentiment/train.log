@@ -1,0 +1,9 @@
+device: mps
+epoch  train_loss  train_acc  val_loss  val_acc
+    1      0.5323     0.7463    0.4751   0.7827
+    2      0.4718     0.7900    0.4645   0.7897
+    3      0.4653     0.7944    0.4636   0.7916
+    4      0.4627     0.7958    0.4622   0.7912
+    5      0.4613     0.7964    0.4636   0.7918
+val positive fraction (chance reference): 0.5034
+best val acc (epoch 5): 0.7918

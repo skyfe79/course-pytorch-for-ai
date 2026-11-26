@@ -43,6 +43,15 @@ class Block(nn.Module):
         return x
 
 
+def check_stack(d_model, n_heads, x):
+    blocks = nn.Sequential(*[Block(d_model, n_heads) for _ in range(6)])
+    y = blocks(x)
+    assert y.shape == x.shape
+    print(f"blocks: {len(blocks)}")
+    print(f"stack output shape: {tuple(y.shape)}")
+    print("shape check passed")
+
+
 def main():
     set_seed(1337)
     torch.set_printoptions(precision=4, sci_mode=False)
@@ -61,6 +70,8 @@ def main():
             "two residual lines equal block(x): "
             f"{torch.allclose(out, y, atol=1e-6)}"
         )
+    print()
+    check_stack(d_model, n_heads, x)
 
 
 if __name__ == "__main__":

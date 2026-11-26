@@ -3,3 +3,7 @@ y shape: (2, 8, 64)
 same shape: True
 mlp hidden shape: (2, 8, 256)
 two residual lines equal block(x): True
+
+blocks: 6
+stack output shape: (2, 8, 64)
+shape check passed

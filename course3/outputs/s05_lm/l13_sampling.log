@@ -1,0 +1,27 @@
+$ uv run python -m s05_lm.l13_sampling
+Vocabulary size: 69
+Train tokens: 1003854
+Step   1: train batch cross entropy = 4.2343
+Step 100: train batch cross entropy = 2.5951
+Step 200: train batch cross entropy = 2.4783
+Step 300: train batch cross entropy = 2.5292
+Step 400: train batch cross entropy = 2.4266
+
+Prompt: 'ROMEO:'
+Prompt shape: (1, 6)
+Last-position logits shape: (1, 69)
+Top 5 next characters:
+  '\n': 0.830156
+  ' ': 0.134785
+  '-': 0.002371
+  "'": 0.001444
+  'e': 0.000607
+Sampled next token: 5 (' ')
+
+Plain sampling:
+Output shape: (1, 206)
+ROMEO: bug hif y s arvr wr nou sc ly wiey,
+Thte G oupeut iomourd
+Thausten tou ROLis blod d he y ofo s tongabe touthas t
+o d f twoldlt
+Tou he<UNK>TEXE warathanenouche-<BOS>schidindle? bre y hertaxtlthy me-sitrend fi

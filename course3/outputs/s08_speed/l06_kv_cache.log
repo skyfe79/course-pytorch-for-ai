@@ -1,0 +1,23 @@
+prefill
+prompt 'ROMEO:' | tokens 6
+layers in cache: 6
+layer 0: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+layer 1: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+layer 2: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+layer 3: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+layer 4: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+layer 5: k (1, 6, 6, 32) | v (1, 6, 6, 32)
+last logits: (1, 69)
+
+decode
+step  1 | position   6 | cache tokens   7
+step  2 | position   7 | cache tokens   8
+step  3 | position   8 | cache tokens   9
+step  4 | position   9 | cache tokens  10
+step  5 | position  10 | cache tokens  11
+step 60 | position  65 | cache tokens  66
+
+generated with the cache
+ROMEO:
+IIIICHEICH:EEIUTETHARICLATEICHENCHEY CADGHUTEOICLICHICHUTIA
+cache tokens = prompt + generated: 6 + 60 = 66

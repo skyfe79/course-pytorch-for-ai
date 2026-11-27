@@ -1,0 +1,12 @@
+function: shout
+input components: 1 | parameters: 1
+output components: 1 | return values: 1
+HELLO, GRADIO!
+function: respond
+input components: 1 | parameters: 1
+output components: 1 | return values: 1
+ROMEO:
+Hear him!
+
+* Running on local URL:  http://127.0.0.1:7860
+* To create a public link, set `share=True` in `launch()`.

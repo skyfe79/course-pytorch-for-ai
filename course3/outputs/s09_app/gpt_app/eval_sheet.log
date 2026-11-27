@@ -1,0 +1,24 @@
+en_char: checkpoint step 5700
+ko_syllable: checkpoint step 6000
+ko_jamo: checkpoint step 6000
+Val reviews: 14963 | kept: 14915 | excluded: 48 (0.32%)
+en_char: shakespeare val
+ko_syllable: common val reviews kept 14915
+ko_jamo: common val reviews kept 14915
+device: mps
+Samples: 50 | seeds 0..49 | cpu | temperature 0.8 | top_k 20 | max_new_tokens 200
+Prompts: en_char 'ROMEO:' | ko_* <BOS> only; stop at <EOS>
+Repeat: character n-gram 5, count >= 3; skip whitespace-only n-grams
+Broken: <UNK>, U+FFFD, or U+1100-U+11FF remaining after NFC
+en_char: repeat example: \nMarry, let him to all the repent of these spair.\n\nPOMPEY:\nI pray thee how to-da
+en_char: broken example: none
+ko_syllable: repeat example: none
+ko_syllable: broken example: none
+ko_jamo: repeat example: none
+ko_jamo: broken example: none
+Speed: 200 new tokens | warmup 1 | repeats 3 | median seconds | eos_id=None | temperature 0.8 | top_k 20
+model        | val BPC | bigram BPC | pass | repeat % | broken % | samples | tokens/s | memory MB
+en_char      |  2.1329 |     3.5810 |  yes |     34.0 |      0.0 |      50 |   220.60 |     10.93
+ko_syllable  |  3.8487 |     5.2737 |  yes |      0.0 |      0.0 |      50 |   233.56 |     13.17
+ko_jamo      |  4.1674 |     6.9195 |  yes |      0.0 |      0.0 |      50 |   241.29 |     11.30
+mps: sampled peak of current allocation, not a true peak; speed and memory on this machine

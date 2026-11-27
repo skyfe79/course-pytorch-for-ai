@@ -1,0 +1,12 @@
+en_char: checkpoint step 5700
+ko_syllable: checkpoint step 6000
+ko_jamo: checkpoint step 6000
+Val reviews: 14963 | kept: 14915 | excluded: 48 (0.32%)
+en_char: shakespeare val
+ko_syllable: common val reviews kept 14915
+ko_jamo: common val reviews kept 14915
+device: mps
+model        | val BPC | bigram BPC | pass
+en_char      |  2.1329 |     3.5810 |  yes
+ko_syllable  |  3.8487 |     5.2737 |  yes
+ko_jamo      |  4.1674 |     6.9195 |  yes

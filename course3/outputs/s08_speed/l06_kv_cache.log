@@ -1,3 +1,7 @@
+one-query causal mask
+causal equals first value: True
+causal equals full attention: False
+
 prefill
 prompt 'ROMEO:' | tokens 6
 layers in cache: 6
@@ -19,5 +23,8 @@ step 60 | position  65 | cache tokens  66
 
 generated with the cache
 ROMEO:
-IIIICHEICH:EEIUTETHARICLATEICHENCHEY CADGHUTEOICLICHICHUTIA
+Hear him!
+
+COMINIUS:
+The all the Duke of France, let's her 
 cache tokens = prompt + generated: 6 + 60 = 66

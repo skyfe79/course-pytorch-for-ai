@@ -15,6 +15,23 @@ TEMPERATURE = 0.8
 SHOW_STEPS = 5
 
 
+def show_one_query_mask():
+    set_seed(0)
+    q = torch.randn(1, 1, 1, 8)
+    k = torch.randn(1, 1, 4, 8)
+    v = torch.randn(1, 1, 4, 8)
+    out_causal = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+    out_full = F.scaled_dot_product_attention(q, k, v)
+    print(
+        f"causal equals first value: "
+        f"{torch.allclose(out_causal, v[..., :1, :])}"
+    )
+    print(
+        f"causal equals full attention: "
+        f"{torch.allclose(out_causal, out_full)}"
+    )
+
+
 def split_heads(t, n_heads):
     B, T, C = t.shape
     return t.view(B, T, n_heads, C // n_heads).transpose(1, 2)
@@ -29,7 +46,9 @@ def attend(attn, x, past=None):
     if past is not None:
         k = torch.cat([past[0], k], dim=2)
         v = torch.cat([past[1], v], dim=2)
-    out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+    out = F.scaled_dot_product_attention(
+        q, k, v, is_causal=past is None
+    )
     out = out.transpose(1, 2).contiguous().view(B, T, C)
     return attn.proj(out), (k, v)
 
@@ -113,9 +132,11 @@ def generate_cached(model, prompt_ids, new_tokens, generator):
 @torch.no_grad()
 def main():
     set_seed(0)
+    print("one-query causal mask")
+    show_one_query_mask()
     model, _ = load_model()
     tok = load_tokenizer()
-    print("prefill")
+    print("\nprefill")
     prompt_ids = show_prefill(model, tok)
     print("\ndecode")
     generator = torch.Generator().manual_seed(0)

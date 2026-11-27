@@ -1,3 +1,4 @@
+import statistics
 import unicodedata
 
 import torch
@@ -16,6 +17,17 @@ TEMPERATURES = (0.6, 0.8, 1.0)
 TOP_KS = (5, 20, 50)
 N_SAMPLES = 10
 MAX_NEW_TOKENS = 200
+LENGTH_SETTINGS = ((0.8, 20), (1.0, 20))
+DEFAULTS = {
+    "en": {
+        "model": "en_char", "temperature": 1.0,
+        "top_k": 20, "max_new_tokens": 200,
+    },
+    "ko": {
+        "model": "ko_syllable", "temperature": 0.8,
+        "top_k": 20, "max_new_tokens": 200,
+    },
+}
 
 
 def load_rows():
@@ -135,6 +147,58 @@ def print_grid(name, results):
         )
 
 
+def stopped_by_eos(ids, eos_id):
+    return (
+        eos_id is not None and bool(ids) and ids[-1] == eos_id
+        and len(ids) < MAX_NEW_TOKENS
+    )
+
+
+def length_study(name, row, temperature, top_k):
+    tokens = []
+    chars = []
+    eos_stops = cap_hits = 0
+    for seed in range(N_SAMPLES):
+        ids, text = draw_sample(row, temperature, top_k, seed)
+        tokens.append(len(ids))
+        chars.append(len(text))
+        eos_stops += int(stopped_by_eos(ids, row["eos_id"]))
+        cap_hits += int(len(ids) == MAX_NEW_TOKENS)
+    chars_per_token = sum(chars) / sum(tokens)
+    print(f"{name}: T={temperature:.1f} | k={top_k} | cap={MAX_NEW_TOKENS}")
+    print(
+        f"  generated tokens median/max: {statistics.median(tokens):g} / "
+        f"{max(tokens)} | NFC characters min/median/max: {min(chars)} / "
+        f"{statistics.median(chars):g} / {max(chars)}"
+    )
+    print(
+        f"  characters/token: {chars_per_token:.3f} | "
+        f"<EOS> stop: {100 * eos_stops / N_SAMPLES:.1f}% | "
+        f"hit cap: {100 * cap_hits / N_SAMPLES:.1f}%"
+    )
+    if row["eos_id"] is None:
+        print("  English has no <EOS>: always reaches the token cap.")
+
+
+def print_defaults(grids):
+    print(
+        "\nDefaults chosen from samples and repeat/broken rates, "
+        "not from BPC."
+    )
+    for language, defaults in DEFAULTS.items():
+        name = defaults["model"]
+        evidence = next(
+            result for result in grids[name]
+            if result[:2] == (defaults["temperature"], defaults["top_k"])
+        )
+        print(f"{language}: {defaults}")
+        print(
+            f"  grid evidence: {name} | T={evidence[0]:.1f} | "
+            f"k={evidence[1]} | cap={MAX_NEW_TOKENS} | "
+            f"repeat {evidence[2]:.1f}% | broken {evidence[3]:.1f}%"
+        )
+
+
 def main():
     set_seed(0)
     rows = load_rows()
@@ -146,6 +210,25 @@ def main():
         print_candidates(name, row)
         grids[name] = sample_grid(name, row)
         print_grid(name, grids[name])
+    print(
+        f"\nLength study: {N_SAMPLES} samples | seeds 0..{N_SAMPLES - 1} | "
+        f"max_new_tokens {MAX_NEW_TOKENS}"
+    )
+    print(
+        "Generated token counts include terminal <EOS>; "
+        "NFC text excludes it."
+    )
+    print("Characters/token = total NFC characters / total generated tokens.")
+    print("<EOS> stop: last generated id is <EOS> and length < cap.")
+    print("An <EOS> on the cap counts as hitting the cap.")
+    for name, row in rows.items():
+        for temperature, top_k in LENGTH_SETTINGS:
+            length_study(name, row, temperature, top_k)
+    print(
+        "Compare lengths in NFC characters: "
+        "syllable and jamo use different token units."
+    )
+    print_defaults(grids)
 
 
 if __name__ == "__main__":

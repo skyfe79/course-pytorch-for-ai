@@ -1,0 +1,4 @@
+$ uv run python -m s08_speed.speed_lab.bench_train
+device: mps
+length 256 | batch 16 | warmup 3 | steps 10 | repeats 3
+FP32 | tokens/s 70894.45

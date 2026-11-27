@@ -14,6 +14,8 @@ NEW_TOKENS = 60
 TEMPERATURE = 0.8
 SHOW_STEPS = 5
 LIMIT_NEW_TOKENS = 300
+RTOL = 1e-4
+ATOL = 1e-5
 
 
 def show_one_query_mask():
@@ -38,7 +40,7 @@ def split_heads(t, n_heads):
     return t.view(B, T, n_heads, C // n_heads).transpose(1, 2)
 
 
-def attend(attn, x, past=None):
+def attend(attn, x, past=None, is_causal=None):
     B, T, C = x.shape
     q, k, v = attn.qkv(x).chunk(3, dim=-1)
     q = split_heads(q, attn.n_heads)
@@ -47,15 +49,15 @@ def attend(attn, x, past=None):
     if past is not None:
         k = torch.cat([past[0], k], dim=2)
         v = torch.cat([past[1], v], dim=2)
-    out = F.scaled_dot_product_attention(
-        q, k, v, is_causal=past is None
-    )
+    if is_causal is None:
+        is_causal = past is None
+    out = F.scaled_dot_product_attention(q, k, v, is_causal=is_causal)
     out = out.transpose(1, 2).contiguous().view(B, T, C)
     return attn.proj(out), (k, v)
 
 
-def block_step(block, x, past=None):
-    h, kv = attend(block.attn, block.ln1(x), past)
+def block_step(block, x, past=None, is_causal=None):
+    h, kv = attend(block.attn, block.ln1(x), past, is_causal=is_causal)
     x = x + h
     x = x + block.mlp(block.ln2(x))
     return x, kv
@@ -100,10 +102,12 @@ def show_prefill(model, tok):
 
 
 @torch.no_grad()
-def decode_step(model, token_id, position, cache):
+def decode_step(model, token_id, position, cache, causal_decode=False):
     x = embed(model, token_id, position)
     for i, block in enumerate(model.blocks):
-        x, cache[i] = block_step(block, x, cache[i])
+        x, cache[i] = block_step(
+            block, x, cache[i], is_causal=causal_decode
+        )
     logits = model.lm_head(model.ln_f(x))
     return logits[:, -1], cache
 
@@ -172,6 +176,43 @@ def show_block_size_limit(model, prompt_ids):
 
 
 @torch.no_grad()
+def check_logits(model, ids, prompt_len, causal_decode=False):
+    model.eval()
+    full_logits = model(ids)
+    logits, cache = prefill(model, ids[:, :prompt_len])
+    checked_steps = 0
+    for t in range(prompt_len, ids.size(1)):
+        torch.testing.assert_close(
+            logits, full_logits[:, t - 1], rtol=RTOL, atol=ATOL
+        )
+        checked_steps += 1
+        logits, cache = decode_step(
+            model, ids[:, t : t + 1], t, cache,
+            causal_decode=causal_decode,
+        )
+    torch.testing.assert_close(
+        logits, full_logits[:, -1], rtol=RTOL, atol=ATOL
+    )
+    return checked_steps + 1
+
+
+def show_logit_check(model, ids, prompt_len):
+    print("\ncached vs uncached logits")
+    checked_steps = check_logits(model, ids, prompt_len)
+    print(
+        f"PASS: {checked_steps} checked steps | "
+        f"rtol={RTOL:g} | atol={ATOL:g}"
+    )
+    try:
+        check_logits(model, ids, prompt_len, causal_decode=True)
+    except AssertionError as error:
+        print("old causal decode: expected failure")
+        lines = [line for line in str(error).splitlines() if line.strip()]
+        for line in lines[:2]:
+            print(line)
+
+
+@torch.no_grad()
 def main():
     set_seed(0)
     print("one-query causal mask")
@@ -194,6 +235,8 @@ def main():
     assert cache_tokens == prompt_tokens + NEW_TOKENS
 
     show_block_size_limit(model, prompt_ids)
+
+    show_logit_check(model, ids, prompt_tokens)
 
 
 if __name__ == "__main__":

@@ -2,3 +2,12 @@ $ uv run python -m s08_speed.speed_lab.bench_generate
 cached vs uncached logits (cpu)
 PASS: cached logits match uncached logits | checked steps 61 | rtol=0.0001 | atol=1e-05
 max abs diff: 3.81e-06
+device: mps
+prompt 6 tokens | warmup 1 | repeats 5 | greedy
+new tokens |  cached ms | uncached ms | uncached / cached
+        25 |      21.48 |       46.66 |              2.17
+        50 |      38.27 |       79.04 |              2.07
+       100 |      75.65 |      162.31 |              2.15
+       150 |     116.68 |      249.90 |              2.14
+       200 |     160.00 |      343.10 |              2.14
+       250 |     192.29 |      441.31 |              2.30

@@ -1,0 +1,22 @@
+$ uv run python -m s09_app.gpt_app.embedding_check
+ko_syllable: checkpoint step 6000
+ko_jamo: checkpoint step 6000
+
+ko_syllable
+Embedding shape: (2946, 192) | tied: True
+'재' | count 24335: '잼'(cos 0.43, count 3378), '웃'(cos 0.35, count 3542), '좋'(cos 0.34, count 12823), '잘'(cos 0.33, count 6505), '흥'(cos 0.32, count 1429)
+'잼' | count 3378: '젬'(cos 0.55, count 19), '꿀'(cos 0.50, count 506), '멋'(cos 0.47, count 2049), '재'(cos 0.43, count 24335), '쟘'(cos 0.40, count 3)
+'좋' | count 12823: '괜'(cos 0.50, count 1985), '싫'(cos 0.48, count 796), '많'(cos 0.43, count 4117), '짧'(cos 0.38, count 261), '훌'(cos 0.37, count 693)
+'싫' | count 796: '힘'(cos 0.49, count 1411), '좋'(cos 0.48, count 12823), '늙'(cos 0.43, count 181), '넓'(cos 0.42, count 41), '깬'(cos 0.41, count 23)
+'별' | count 4676: '흥'(cos 0.33, count 1429), '재'(cos 0.30, count 24335), '괜'(cos 0.30, count 1985), '유'(cos 0.29, count 6764), '꽤'(cos 0.28, count 451)
+'최' | count 9583: '쵝'(cos 0.39, count 131), '잊'(cos 0.34, count 782), '믿'(cos 0.31, count 907), '훌'(cos 0.30, count 693), '쓰'(cos 0.28, count 4745)
+
+ko_jamo
+Embedding shape: (555, 192) | tied: True
+initial ㄱ (U+1100) | count 395752: 'ᄋ' U+110B(cos 0.46, count 767729), 'ᄃ' U+1103(cos 0.46, count 313182), 'ᄌ' U+110C(cos 0.45, count 327667), 'ᄂ' U+1102(cos 0.42, count 256721), 'ᄉ' U+1109(cos 0.38, count 231968)
+vowel ㅏ (U+1161) | count 762767: 'ᅩ' U+1169(cos 0.51, count 344272), 'ᅢ' U+1162(cos 0.50, count 167862), 'ᅥ' U+1165(cos 0.48, count 347644), 'ᅵ' U+1175(cos 0.47, count 540567), 'ᅳ' U+1173(cos 0.45, count 378613)
+final ㄱ (U+11A8) | count 133421: 'ᆼ' U+11BC(cos 0.42, count 245043), 'ᆯ' U+11AF(cos 0.31, count 238098), 'ᆫ' U+11AB(cos 0.30, count 502894), 'ᆷ' U+11B7(cos 0.28, count 140266), 'ᆸ' U+11B8(cos 0.26, count 42200)
+Initial/final cosine: 0.0319
+
+Syllable PCA: 200 tokens | PC1+PC2 explain 7.6% of the variance (PC1 4.3%, PC2 3.3%)
+Saved: outputs/s09_app/gpt_app/embedding_pca.png

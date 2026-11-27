@@ -1,0 +1,6 @@
+en: ['model', 'config', 'step', 'val_bpc'] -> ['config', 'model_state_dict', 'tokenizer_path', 'uses_bos_eos']
+  resume 32.87 MB | best 10.95 MB | inference 10.95 MB
+  loaded checkpoints/s09_app/gpt_app/infer_en.pt with defaults: ['config', 'model_state_dict', 'tokenizer_path', 'uses_bos_eos']
+ko: ['model', 'config', 'tokenizer', 'step', 'val_loss'] -> ['config', 'model_state_dict', 'tokenizer_path', 'uses_bos_eos']
+  resume 39.52 MB | best 13.16 MB | inference 13.16 MB
+  loaded checkpoints/s09_app/gpt_app/infer_ko.pt with defaults: ['config', 'model_state_dict', 'tokenizer_path', 'uses_bos_eos']

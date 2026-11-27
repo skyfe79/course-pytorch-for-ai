@@ -1,0 +1,5 @@
+$ uv run python -m s07_gpt.mini_gpt.train
+device: mps
+ln(V) = ln(69) = 4.2341
+step 0 | loss 4.3250
+step 6000 | train loss 1.5687 | val loss 1.4966

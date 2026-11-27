@@ -19,6 +19,7 @@ MICRO_BATCH = 8
 TOTAL_STEPS = 12
 STOP_STEP = 6
 WARMUP_STEPS = 2
+ATOL = 1e-5
 
 
 def make_demo_config():
@@ -110,16 +111,61 @@ def train(model, optimizer, scheduler, data, config, device, step,
     return losses
 
 
+def load_checkpoint(path, model, optimizer, scheduler, device,
+                    restore_rng=True):
+    state = torch.load(path, weights_only=True)
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    scheduler.load_state_dict(state["scheduler"])
+    if restore_rng:
+        rng = state["python_rng"]
+        random.setstate((rng[0], tuple(rng[1]), rng[2]))
+        torch.set_rng_state(state["torch_rng"])
+        set_device_rng_state(device, state["device_rng"])
+    return state["step"], state["position"]
+
+
+def compare(reference, resumed, label):
+    ok = True
+    for s, b in resumed.items():
+        a = reference[s]
+        print(f"step {s:>2} | uninterrupted {a:.6f} | "
+              f"resumed {b:.6f} | diff {abs(a - b):.2e}")
+        try:
+            torch.testing.assert_close(torch.tensor(b), torch.tensor(a),
+                                       rtol=0, atol=ATOL)
+        except AssertionError:
+            ok = False
+    print(f"{label}: same within atol {ATOL}: {ok}")
+
+
+def resume_run(config, data, device, restore_rng):
+    set_seed(123)
+    model, optimizer, scheduler = build(config, device)
+    step, position = load_checkpoint(CKPT_PATH, model, optimizer, scheduler,
+                                     device, restore_rng)
+    print(f"resumed at step {step} | position {position} | "
+          f"lr {optimizer.param_groups[0]['lr']:.2e}")
+    return train(model, optimizer, scheduler, data, config, device, step,
+                 position, TOTAL_STEPS)
+
+
 def main():
     device = get_device()
     _, train_data, _ = load_stream("en_char", "train")
     config = make_demo_config()
     set_seed(0)
     model, optimizer, scheduler = build(config, device)
-    print(f"run until step {STOP_STEP}, save a checkpoint")
-    train(model, optimizer, scheduler, train_data, config, device,
-          0, 0, STOP_STEP, CKPT_PATH)
+    print(f"uninterrupted run to step {TOTAL_STEPS}")
+    reference = train(model, optimizer, scheduler, train_data, config, device,
+                      0, 0, TOTAL_STEPS, CKPT_PATH)
     show_checkpoint(CKPT_PATH)
+    print("resume without restoring RNG state")
+    resumed = resume_run(config, train_data, device, restore_rng=False)
+    compare(reference, resumed, "without RNG")
+    print("resume with RNG state")
+    resumed = resume_run(config, train_data, device, restore_rng=True)
+    compare(reference, resumed, "with RNG")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,49 @@
+device: mps
+uninterrupted run to step 12
+step  1 | position  2 | lr 1.50e-04 | loss 4.2555
+step  2 | position  4 | lr 3.00e-04 | loss 4.1991
+step  3 | position  6 | lr 3.00e-04 | loss 4.0999
+step  4 | position  8 | lr 2.93e-04 | loss 4.0226
+step  5 | position 10 | lr 2.74e-04 | loss 3.9520
+step  6 | position 12 | lr 2.44e-04 | loss 3.8982
+step  7 | position 14 | lr 2.07e-04 | loss 3.8579
+step  8 | position 16 | lr 1.65e-04 | loss 3.8630
+step  9 | position 18 | lr 1.23e-04 | loss 3.8192
+step 10 | position 20 | lr 8.56e-05 | loss 3.8131
+step 11 | position 22 | lr 5.58e-05 | loss 3.7888
+step 12 | position 24 | lr 3.66e-05 | loss 3.8116
+saved checkpoints/s08_speed/resume_demo.pt | 2.88 MB
+keys: ['model', 'optimizer', 'scheduler', 'step', 'position', 'python_rng', 'torch_rng', 'device_rng']
+step 6 | position 12
+optimizer state tensors per parameter: ['exp_avg', 'exp_avg_sq', 'step']
+scheduler last_epoch 6 | base lr [0.0003]
+resume without restoring RNG state
+resumed at step 6 | position 12 | lr 2.07e-04
+step  7 | position 14 | lr 2.07e-04 | loss 3.8774
+step  8 | position 16 | lr 1.65e-04 | loss 3.8269
+step  9 | position 18 | lr 1.23e-04 | loss 3.8107
+step 10 | position 20 | lr 8.56e-05 | loss 3.8236
+step 11 | position 22 | lr 5.58e-05 | loss 3.7896
+step 12 | position 24 | lr 3.66e-05 | loss 3.7996
+step  7 | uninterrupted 3.857943 | resumed 3.877362 | diff 1.94e-02
+step  8 | uninterrupted 3.862983 | resumed 3.826935 | diff 3.60e-02
+step  9 | uninterrupted 3.819237 | resumed 3.810709 | diff 8.53e-03
+step 10 | uninterrupted 3.813133 | resumed 3.823569 | diff 1.04e-02
+step 11 | uninterrupted 3.788802 | resumed 3.789603 | diff 8.01e-04
+step 12 | uninterrupted 3.811623 | resumed 3.799576 | diff 1.20e-02
+without RNG: same within atol 1e-05: False
+resume with RNG state
+resumed at step 6 | position 12 | lr 2.07e-04
+step  7 | position 14 | lr 2.07e-04 | loss 3.8579
+step  8 | position 16 | lr 1.65e-04 | loss 3.8630
+step  9 | position 18 | lr 1.23e-04 | loss 3.8192
+step 10 | position 20 | lr 8.56e-05 | loss 3.8131
+step 11 | position 22 | lr 5.58e-05 | loss 3.7888
+step 12 | position 24 | lr 3.66e-05 | loss 3.8116
+step  7 | uninterrupted 3.857943 | resumed 3.857943 | diff 0.00e+00
+step  8 | uninterrupted 3.862983 | resumed 3.862983 | diff 0.00e+00
+step  9 | uninterrupted 3.819237 | resumed 3.819237 | diff 1.19e-07
+step 10 | uninterrupted 3.813133 | resumed 3.813133 | diff 0.00e+00
+step 11 | uninterrupted 3.788802 | resumed 3.788802 | diff 0.00e+00
+step 12 | uninterrupted 3.811623 | resumed 3.811623 | diff 0.00e+00
+with RNG: same within atol 1e-05: True

@@ -6,6 +6,12 @@ target shape: (32, 256)
 logits shape: (32, 256, 2946)
 V: 2,946
 shapes passed
+initial loss: 7.9724
+ln(V): 7.9882
+loss - ln(V): -0.0158
+initial loss passed
+large init loss: 184.9686 | ln(V): 7.9882
+expected failure: large init loss is far from ln(V)
 
 ko_jamo | V 555
 input shape: (32, 256)
@@ -13,3 +19,9 @@ target shape: (32, 256)
 logits shape: (32, 256, 555)
 V: 555
 shapes passed
+initial loss: 6.3488
+ln(V): 6.3190
+loss - ln(V): +0.0299
+initial loss passed
+large init loss: 192.4767 | ln(V): 6.3190
+expected failure: large init loss is far from ln(V)

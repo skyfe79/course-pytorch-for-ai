@@ -1,0 +1,19 @@
+token passes to generate T tokens from one token
+   T  without cache     T(T+1)/2   same   with cache    ratio
+  32            528          528   True           32     16.5
+  64          2,080        2,080   True           64     32.5
+ 128          8,256        8,256   True          128     64.5
+ 256         32,896       32,896   True          256    128.5
+
+KV cache memory for the course config
+layers 6 | T 256 | d 192
+     dtype  batch          bytes        MiB
+   float32      1      2,359,296      2.250
+   float16      1      1,179,648      1.125
+   float32     32     75,497,472     72.000
+   float16     32     37,748,736     36.000
+
+model weights
+parameters 2,731,968 | weights 10,927,872 bytes (10.422 MiB, float32)
+cache / weights (float32, batch 1): 0.22
+cache / weights (float32, batch 32): 6.91

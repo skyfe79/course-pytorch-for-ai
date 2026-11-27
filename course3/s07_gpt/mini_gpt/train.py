@@ -13,6 +13,10 @@ from s07_gpt.mini_gpt.config import TrainConfig, make_config
 from s07_gpt.mini_gpt.model import GPT
 
 
+WEIGHT_DECAY = 0.1
+MIN_LR_RATIO = 0.1
+
+
 class RandomBatches:
     def __init__(self, data, batch_size, block_size, steps, generator):
         self.data = data
@@ -39,6 +43,44 @@ def lm_step_fn(model, batch, device):
         logits.view(-1, logits.size(-1)), y.view(-1)
     )
     return loss, {}
+
+
+def make_optimizer(model, lr, weight_decay):
+    decay = [p for _, p in model.named_parameters() if p.dim() >= 2]
+    no_decay = [p for _, p in model.named_parameters() if p.dim() < 2]
+    print(
+        f"decay: {len(decay)} tensors, "
+        f"{sum(p.numel() for p in decay):,} parameters"
+    )
+    print(
+        f"no_decay: {len(no_decay)} tensors, "
+        f"{sum(p.numel() for p in no_decay):,} parameters"
+    )
+    return torch.optim.AdamW(
+        [
+            {"params": decay, "weight_decay": weight_decay},
+            {"params": no_decay, "weight_decay": 0.0},
+        ],
+        lr=lr,
+    )
+
+
+def make_lr_lambda(warmup_steps, max_steps, min_ratio):
+    def lr_lambda(step):
+        if step < warmup_steps:
+            return (step + 1) / warmup_steps
+        progress = (step - warmup_steps) / max(1, max_steps - warmup_steps)
+        progress = min(progress, 1.0)
+        return min_ratio + (1 - min_ratio) * 0.5 * (
+            1 + math.cos(math.pi * progress)
+        )
+
+    return lr_lambda
+
+
+def print_lr_schedule(lr, lr_lambda, steps):
+    for s in steps:
+        print(f"step {s:>5} | lr {lr * lr_lambda(s):.2e}")
 
 
 def parse_args():
@@ -69,7 +111,16 @@ def main():
     train_cfg = TrainConfig()
     max_steps = args.max_steps
     model = GPT(config).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr)
+    optimizer = make_optimizer(model, train_cfg.lr, WEIGHT_DECAY)
+    warmup = (train_cfg.warmup_steps if max_steps == train_cfg.max_steps
+              else max(1, max_steps // 20))
+    lr_lambda = make_lr_lambda(warmup, max_steps, MIN_LR_RATIO)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+    middle = warmup + (max_steps - warmup) // 2
+    print_lr_schedule(
+        train_cfg.lr, lr_lambda,
+        [0, warmup - 1, warmup, middle, max_steps - 1],
+    )
     gen = torch.Generator().manual_seed(0)
     val_gen = torch.Generator().manual_seed(1)
     val_batches = [
@@ -92,12 +143,13 @@ def main():
         RandomBatches(
             train, train_cfg.batch_size, config.block_size, max_steps, gen
         ),
-        val_batches, optimizer, lm_step_fn, epochs=1, device=device,
+        val_batches, optimizer, lm_step_fn, scheduler=scheduler,
+        epochs=1, device=device, max_grad_norm=1.0,
     )
     row = history[-1]
     print(
         f"step {max_steps} | train loss {row['train_loss']:.4f} "
-        f"| val loss {row['val_loss']:.4f}"
+        f"| val loss {row['val_loss']:.4f} | lr {row['lr']:.2e}"
     )
 
 

@@ -2,7 +2,6 @@
 __pycache__/
 *.py[oc]
 runs/
-checkpoints/resume/
 !data/*
 !checkpoints/
 !*.log

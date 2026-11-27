@@ -1,0 +1,17 @@
+$ uv run python -m s09_app.gpt_app.app
+device: mps
+* Running on local URL:  http://127.0.0.1:7860
+* To create a public link, set `share=True` in `launch()`.
+
+$ pgrep -f "bin/python -m s09_app.gpt_app.app"
+64753
+$ ps -o rss= -p 64753
+348672
+
+after 2 generations (English 1, 한국어 1)
+$ ps -o rss= -p 64753
+693856
+
+after 10 generations (English 5, 한국어 5)
+$ ps -o rss= -p 64753
+695952

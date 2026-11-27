@@ -1,0 +1,95 @@
+ko_syllable: checkpoint step 6000
+ko_jamo: checkpoint step 6000
+Samples per setting: 10 | seeds 0..9 | cpu | max_new_tokens 200
+Grid: temperatures (0.6, 0.8, 1.0) | top_ks (5, 20, 50)
+Prompts: en_char 'ROMEO:' | ko_* <BOS> only
+Stopping: en_char has no <EOS>; ko_* stop at <EOS> or token cap
+Repeat: character n-gram 5, count >= 3; skip whitespace-only n-grams
+Broken: <UNK>, U+FFFD, or U+1100-U+11FF remaining after NFC
+
+en_char: V=69 | first step | temperature 1.0
+k | k/V % | candidates kept | original probability mass %
+ 5 |  7.25 |               5 |                       99.98
+20 | 28.99 |              20 |                       99.99
+50 | 72.46 |              50 |                      100.00
+
+en_char
+T | k | repeat % | broken % | sample (seed 0)
+0.6 |  5 |    100.0 |      0.0 | \nI have so desire that I was to thy father's land.\n\nBENVOLIO
+0.6 | 20 |     80.0 |      0.0 | \nHear him to him to the provoked to the truth;\nTo look him t
+0.6 | 50 |     80.0 |      0.0 | \nHear him to him to the provoked to the Duke of York.\n\nESCAL
+0.8 |  5 |     60.0 |      0.0 | \nAnd shall not be statue to him the father.\n\nPOLIXENES:\nHe s
+0.8 | 20 |     40.0 |      0.0 | \nHear him!\n\nCOMINIUS:\nThe all the certain place of this heav
+0.8 | 50 |     40.0 |      0.0 | \nHear him!\n\nCOMINIUS:\nThe all the Duke of France, let's her 
+1.0 |  5 |     50.0 |      0.0 | \nAnd shall not be store that that we saint the post;\nAnd the
+1.0 | 20 |     10.0 |      0.0 | \nHear him!\n\nCOMINIUS:\nNo, then stir, saint the forlowers to 
+1.0 | 50 |     10.0 |      0.0 | \nHear him!\n\nCOMINIUS:\nNo, then stir, saint the forlowers to 
+
+ko_syllable: V=2946 | first step | temperature 1.0
+k | k/V % | candidates kept | original probability mass %
+ 5 |  0.17 |               5 |                       16.68
+20 |  0.68 |              20 |                       34.98
+50 |  1.70 |              50 |                       54.10
+
+ko_syllable
+T | k | repeat % | broken % | sample (seed 0)
+0.6 |  5 |     10.0 |      0.0 | 재미없다...
+0.6 | 20 |     10.0 |      0.0 | 재미없다...
+0.6 | 50 |     10.0 |      0.0 | 재미없다...
+0.8 |  5 |      0.0 |      0.0 | 재미없다...
+0.8 | 20 |      0.0 |      0.0 | 재미없네...
+0.8 | 50 |      0.0 |      0.0 | 재미없네...
+1.0 |  5 |      0.0 |      0.0 | 재미없었음..
+1.0 | 20 |      0.0 |      0.0 | 한국영화...
+1.0 | 50 |      0.0 |      0.0 | 개그야말로.. 감동
+
+ko_jamo: V=555 | first step | temperature 1.0
+k | k/V % | candidates kept | original probability mass %
+ 5 |  0.90 |               5 |                       62.70
+20 |  3.60 |              20 |                       94.99
+50 |  9.01 |              50 |                       98.79
+
+ko_jamo
+T | k | repeat % | broken % | sample (seed 0)
+0.6 |  5 |      0.0 |      0.0 | 그냥 막장이다
+0.6 | 20 |      0.0 |      0.0 | 괜찮았던 영화... 앞으로 감사합니다. 정말 재밌게 봤어요..
+0.6 | 50 |      0.0 |      0.0 | 괜찮았던 영화... 앞으로 감사합니다. 정말 재밌게 봤어요..
+0.8 |  5 |      0.0 |      0.0 | 공포영화라고 만든건가
+0.8 | 20 |      0.0 |      0.0 | 괜찮았긴하다
+0.8 | 50 |      0.0 |      0.0 | 괜찮았긴하다
+1.0 |  5 |      0.0 |      0.0 | 고등학생이 된다.. 아우..
+1.0 | 20 |      0.0 |      0.0 | 괜찮았긴하다
+1.0 | 50 |      0.0 |      0.0 | 괜찮았긴하다
+
+Length study: 10 samples | seeds 0..9 | max_new_tokens 200
+Generated token counts include terminal <EOS>; NFC text excludes it.
+Characters/token = total NFC characters / total generated tokens.
+<EOS> stop: last generated id is <EOS> and length < cap.
+An <EOS> on the cap counts as hitting the cap.
+en_char: T=0.8 | k=20 | cap=200
+  generated tokens median/max: 200 / 200 | NFC characters min/median/max: 200 / 200 / 200
+  characters/token: 1.000 | <EOS> stop: 0.0% | hit cap: 100.0%
+  English has no <EOS>: always reaches the token cap.
+en_char: T=1.0 | k=20 | cap=200
+  generated tokens median/max: 200 / 200 | NFC characters min/median/max: 200 / 200 / 200
+  characters/token: 1.000 | <EOS> stop: 0.0% | hit cap: 100.0%
+  English has no <EOS>: always reaches the token cap.
+ko_syllable: T=0.8 | k=20 | cap=200
+  generated tokens median/max: 20.5 / 90 | NFC characters min/median/max: 7 / 19.5 / 89
+  characters/token: 0.967 | <EOS> stop: 100.0% | hit cap: 0.0%
+ko_syllable: T=1.0 | k=20 | cap=200
+  generated tokens median/max: 11.5 / 85 | NFC characters min/median/max: 4 / 10.5 / 84
+  characters/token: 0.963 | <EOS> stop: 100.0% | hit cap: 0.0%
+ko_jamo: T=0.8 | k=20 | cap=200
+  generated tokens median/max: 47 / 103 | NFC characters min/median/max: 1 / 21.5 / 50
+  characters/token: 0.466 | <EOS> stop: 100.0% | hit cap: 0.0%
+ko_jamo: T=1.0 | k=20 | cap=200
+  generated tokens median/max: 25.5 / 180 | NFC characters min/median/max: 3 / 13 / 86
+  characters/token: 0.468 | <EOS> stop: 100.0% | hit cap: 0.0%
+Compare lengths in NFC characters: syllable and jamo use different token units.
+
+Defaults chosen from samples and repeat/broken rates, not from BPC.
+en: {'model': 'en_char', 'temperature': 1.0, 'top_k': 20, 'max_new_tokens': 200}
+  grid evidence: en_char | T=1.0 | k=20 | cap=200 | repeat 10.0% | broken 0.0%
+ko: {'model': 'ko_syllable', 'temperature': 0.8, 'top_k': 20, 'max_new_tokens': 200}
+  grid evidence: ko_syllable | T=0.8 | k=20 | cap=200 | repeat 0.0% | broken 0.0%

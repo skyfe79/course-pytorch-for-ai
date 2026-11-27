@@ -1,0 +1,107 @@
+$ uv run python -m s07_gpt.mini_gpt.sample
+device: mps
+prompt 'ROMEO:' | length 500 | temperature 0.8 | top_k 40 | seed 0
+
+ROMEO:
+Why thou hast thou art this fortunes for thy estate,
+And such enough so spur soul! So as true thee,
+What we shall see as her at the King Henry,
+Surre Great with thou art all thyself:
+Too desperate thee! O with this this followers,
+Are the summon sits a place eas run'd to my mistress,
+Which he we may pound to the account of heaven
+Either and the season that of my tongue to earth;
+For drawn with his suitors brothers, which shall be king.
+
+KING EDWARD IV:
+Why, Wmen some have found me blood in kiss
+
+words: 98 | not in training text: 4
+unknown: surre, eas, run'd, wmen
+
+$ uv run python -m s07_gpt.mini_gpt.sample --temperature 0.5
+device: mps
+prompt 'ROMEO:' | length 500 | temperature 0.5 | top_k 40 | seed 0
+
+ROMEO:
+Why, my lord?
+
+MERCUTIO:
+I will so such a strength and the heart of you.
+
+MARCIUS:
+So shall not so, I say the part of a hope.
+
+First Murderer:
+Therefore the beggar of the day is thy hand;
+and then they shall be discretion to the earth
+in the victory. The duke of thy strength
+worthy thousand with the power of thy action
+beggar that treason thy world deposed of my true.
+
+Second Murderer:
+This is the senators of thy face, that we shall
+are the bears of the proceed of my heart of my speak;
+and so h
+
+words: 99 | not in training text: 1
+unknown: h
+
+$ uv run python -m s07_gpt.mini_gpt.sample --temperature 1.5
+device: mps
+prompt 'ROMEO:' | length 500 | temperature 1.5 | top_k 40 | seed 0
+
+ROMEO:
+Why troob,--should till, it folloows Hole,
+To spying soft fright'sty sons up reign.
+Avoze more is now: I'll sad; resa!--hher accide!
+My lord,
+Unturbener tas you to Pagain.
+
+DUKE VINCENTIO:
+The words migwym-rhence!
+Know'd me,'tis eye, his swum'd, night's lab?
+
+LUCIO:
+Here's amway the rock.
+
+hwo! O gard up, my lord: and obeg, must he's abseness,
+Poesugh fail of my town up otes revolts; and, Risemed
+Men look by the most civilial kiss in.
+
+RIVERS:
+'She where comemes some have found oul late,
+yokes,
+
+words: 88 | not in training text: 27
+unknown: troob, folloows, fright'sty, avoze, resa, hher, accide, unturbener, tas, pagain, migwym, rhence, know'd, swum'd, lab
+
+$ uv run python -m s07_gpt.mini_gpt.sample --temperature 1.0 --top-k 0
+device: mps
+prompt 'ROMEO:' | length 500 | temperature 1.0 | top_k None | seed 0
+
+ROMEO:
+Why troob, us tears? no, more, you smill.
+
+MERCUTIO:
+As to him, and you speak, if you are reposing,
+What we shall selver him at the Keynry Barnard's Christian.
+
+LUCIO:
+No.
+
+DUKE VINCENTIO:
+The words might with this this folly down.
+
+DUKE VINCENTIO:
+O haplain, and my life my mistress I should
+The more of the vow'd: and obedy must this son
+To calls this fair of my tongue I tell here
+The glory stands she's true.
+
+ESCALUS:
+A pray you king is a word;
+Do not more amends-day as a vuponds: afterin kiss
+
+words: 95 | not in training text: 9
+unknown: troob, smill, selver, keynry, barnard's, haplain, obedy, vuponds, afterin

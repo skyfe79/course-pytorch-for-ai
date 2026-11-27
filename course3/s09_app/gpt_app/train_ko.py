@@ -1,4 +1,5 @@
 import argparse
+import math
 import time
 
 import torch
@@ -15,8 +16,12 @@ from s07_gpt.mini_gpt.train import (
     make_lr_lambda,
     make_optimizer,
 )
+from s08_speed.l02_autocast import pick_amp_dtype
 from s09_app.gpt_app.config import jamo_config, syllable_config, sync
 from s09_app.gpt_app.ko_data import load_jamo_streams, load_syllable_streams
+
+
+LOSS_TOL = 0.05
 
 
 def parse_args():
@@ -28,6 +33,9 @@ def parse_args():
     parser.add_argument("--max-steps", type=int, default=defaults.max_steps)
     parser.add_argument(
         "--eval-interval", type=int, default=defaults.eval_interval
+    )
+    parser.add_argument(
+        "--precision", choices=("auto", "fp32", "autocast"), default="auto"
     )
     args = parser.parse_args()
     if args.max_steps < 1:
@@ -72,35 +80,103 @@ def validation_batches(val_ids, config, batch_size):
     ]
 
 
+def make_scaler(device, use_autocast):
+    enabled = (
+        use_autocast and device.type == "cuda"
+        and pick_amp_dtype(device.type) == torch.float16
+    )
+    return torch.amp.GradScaler("cuda", enabled=enabled)
+
+
 @torch.no_grad()
-def evaluate(model, batches, device):
+def evaluate(model, batches, device, use_autocast):
     model.eval()
     total = 0.0
     for x, y in batches:
         x, y = x.to(device), y.to(device)
-        logits = model(x)
-        loss = F.cross_entropy(
-            logits.reshape(-1, logits.size(-1)), y.reshape(-1)
-        )
+        with torch.autocast(
+            device.type, dtype=pick_amp_dtype(device.type),
+            enabled=use_autocast,
+        ):
+            logits = model(x)
+            loss = F.cross_entropy(
+                logits.reshape(-1, logits.size(-1)), y.reshape(-1)
+            )
         total += loss.item()
     model.train()
     return total / len(batches)
 
 
 def train_step(model, optimizer, scheduler, train_ids, config, device,
-               batch_size, generator):
+               batch_size, generator, use_autocast, scaler):
     x, y = get_batch(train_ids, batch_size, config.block_size, generator)
     x, y = x.to(device), y.to(device)
-    logits = model(x)
-    loss = F.cross_entropy(
-        logits.reshape(-1, logits.size(-1)), y.reshape(-1)
-    )
+    with torch.autocast(
+        device.type, dtype=pick_amp_dtype(device.type),
+        enabled=use_autocast,
+    ):
+        logits = model(x)
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)), y.reshape(-1)
+        )
     optimizer.zero_grad(set_to_none=True)
-    loss.backward()
+    scaler.scale(loss).backward()
+    scaler.unscale_(optimizer)
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    optimizer.step()
+    scaler.step(optimizer)
+    scaler.update()
     scheduler.step()
     return loss.item()
+
+
+def measure(precision, train_ids, config, device, batch_size, max_steps,
+            steps=5):
+    set_seed(0)
+    model, optimizer, scheduler = build(config, device, max_steps)
+    generator = torch.Generator().manual_seed(0)
+    use_autocast = precision == "autocast"
+    scaler = make_scaler(device, use_autocast)
+    model.train()
+    for _ in range(3):
+        train_step(
+            model, optimizer, scheduler, train_ids, config, device,
+            batch_size, generator, use_autocast, scaler,
+        )
+    sync(device)
+    started_at = time.perf_counter()
+    total = 0.0
+    for _ in range(steps):
+        total += train_step(
+            model, optimizer, scheduler, train_ids, config, device,
+            batch_size, generator, use_autocast, scaler,
+        )
+    sync(device)
+    return (time.perf_counter() - started_at) / steps, total / steps
+
+
+def choose_precision(args, train_ids, config, device, batch_size):
+    if args.precision != "auto":
+        return args.precision == "autocast"
+    results = {}
+    for precision in ("fp32", "autocast"):
+        print(f"measuring {precision}: 3 warmup + 5 timed steps")
+        results[precision] = measure(
+            precision, train_ids, config, device, batch_size, args.max_steps,
+        )
+    print(f"{'run':<10} | {'s/step':>8} | {'loss':>8}")
+    for precision, (seconds, loss) in results.items():
+        print(f"{precision:<10} | {seconds:>8.3f} | {loss:>8.4f}")
+    fp32_seconds, fp32_loss = results["fp32"]
+    amp_seconds, amp_loss = results["autocast"]
+    use_autocast = (
+        amp_seconds < fp32_seconds and math.isfinite(amp_loss)
+        and math.isfinite(fp32_loss) and abs(amp_loss - fp32_loss) <= LOSS_TOL
+    )
+    print(
+        "use autocast: True" if use_autocast
+        else "use autocast: False -> keep FP32"
+    )
+    return use_autocast
 
 
 def main():
@@ -109,7 +185,14 @@ def main():
     device = get_device()
     train_ids, val_ids, config = load_data(args.tokenizer)
     batch_size = TrainConfig().batch_size
+    use_autocast = choose_precision(
+        args, train_ids, config, device, batch_size
+    )
+    set_seed(0)
     model, optimizer, scheduler = build(config, device, args.max_steps)
+    scaler = make_scaler(device, use_autocast)
+    precision = str(pick_amp_dtype(device.type)) if use_autocast else "FP32"
+    print(f"training precision: {precision}")
     generator = torch.Generator().manual_seed(0)
     batches = validation_batches(val_ids, config, batch_size)
     model.train()
@@ -119,13 +202,13 @@ def main():
     for step in range(1, args.max_steps + 1):
         total_loss += train_step(
             model, optimizer, scheduler, train_ids, config, device,
-            batch_size, generator,
+            batch_size, generator, use_autocast, scaler,
         )
         interval_steps += 1
         if step % args.eval_interval == 0 or step == args.max_steps:
             sync(device)
             seconds = (time.perf_counter() - interval_at) / interval_steps
-            val_loss = evaluate(model, batches, device)
+            val_loss = evaluate(model, batches, device, use_autocast)
             lr = optimizer.param_groups[0]["lr"]
             train_loss = total_loss / interval_steps
             print(

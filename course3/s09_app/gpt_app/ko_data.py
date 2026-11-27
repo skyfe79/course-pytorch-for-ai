@@ -38,6 +38,12 @@ def load_syllable_streams():
     return train_ids, val_ids, len(tok)
 
 
+def load_jamo_streams():
+    tok = load_tokenizers()["ko_jamo"]
+    train_ids, val_ids = make_streams(tok)
+    return train_ids, val_ids, len(tok)
+
+
 def count_unk(ids, tok):
     return int((ids == tok.unk_id).sum().item())
 
@@ -69,6 +75,18 @@ def main():
     print_streams("syllable", train_ids, val_ids, len(tok), tok)
     assert torch.equal(train_ids, load_stream("ko_syllable", "train")[1])
     print("same as s05 stream: True")
+
+    jamo_tok = tokenizers["ko_jamo"]
+    jamo_train_ids, jamo_val_ids = make_streams(jamo_tok)
+    print_streams(
+        "jamo", jamo_train_ids, jamo_val_ids, len(jamo_tok), jamo_tok
+    )
+
+    print()
+    print("jamo / syllable")
+    print(f"train: {len(jamo_train_ids) / len(train_ids):.2f}")
+    print(f"val: {len(jamo_val_ids) / len(val_ids):.2f}")
+    print(f"vocab syllable / jamo: {len(tok) / len(jamo_tok):.1f}")
 
 
 if __name__ == "__main__":

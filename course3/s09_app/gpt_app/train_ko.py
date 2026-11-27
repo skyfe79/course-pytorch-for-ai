@@ -1,6 +1,9 @@
 import argparse
 import math
+import random
 import time
+from dataclasses import asdict
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
@@ -17,11 +20,20 @@ from s07_gpt.mini_gpt.train import (
     make_optimizer,
 )
 from s08_speed.l02_autocast import pick_amp_dtype
+from s08_speed.l04_resume import device_rng_state, set_device_rng_state
 from s09_app.gpt_app.config import jamo_config, syllable_config, sync
 from s09_app.gpt_app.ko_data import load_jamo_streams, load_syllable_streams
 
 
 LOSS_TOL = 0.05
+
+
+def best_path(name):
+    return Path(f"checkpoints/s09_app/gpt_app/{name}_best.pt")
+
+
+def resume_path(name):
+    return Path(f"checkpoints/resume/s09_app/gpt_app/{name}_last.pt")
 
 
 def parse_args():
@@ -41,6 +53,8 @@ def parse_args():
         "--micro-batch", type=int, default=defaults.batch_size
     )
     parser.add_argument("--effective-batch", type=int, default=64)
+    parser.add_argument("--stop-at", type=int)
+    parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
@@ -55,6 +69,8 @@ def parse_args():
         parser.error(
             "--effective-batch must be a positive micro-batch multiple"
         )
+    if args.stop_at is not None and not 1 <= args.stop_at <= args.max_steps:
+        parser.error("--stop-at must be between 1 and --max-steps")
     args.eval_interval = min(args.eval_interval, args.max_steps)
     return args
 
@@ -197,10 +213,75 @@ def choose_precision(args, train_ids, config, device, batch_size, accum):
     return use_autocast
 
 
+def save_best(name, model, config, step, val_loss):
+    path = best_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "model": model.state_dict(), "config": asdict(config),
+            "tokenizer": name, "step": step, "val_loss": val_loss,
+        },
+        path,
+    )
+    print(f"  saved best (val loss {val_loss:.4f})")
+
+
+def save_resume(name, model, optimizer, scheduler, scaler, step, position,
+                generator, device, use_autocast, max_steps, best_val_loss):
+    path = resume_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "model": model.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "scheduler": scheduler.state_dict(),
+            "scaler": scaler.state_dict(),
+            "step": step,
+            "position": position,
+            "data_rng": generator.get_state(),
+            "python_rng": random.getstate(),
+            "torch_rng": torch.get_rng_state(),
+            "device_rng": device_rng_state(device),
+            "use_autocast": use_autocast,
+            "max_steps": max_steps,
+            "best_val_loss": best_val_loss,
+            "tokenizer": name,
+        },
+        path,
+    )
+
+
+def restore(state, model, optimizer, scheduler, scaler, generator, device):
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    scheduler.load_state_dict(state["scheduler"])
+    scaler.load_state_dict(state["scaler"])
+    generator.set_state(state["data_rng"])
+    rng = state["python_rng"]
+    random.setstate((rng[0], tuple(rng[1]), rng[2]))
+    torch.set_rng_state(state["torch_rng"])
+    set_device_rng_state(device, state["device_rng"])
+    model.train()
+    step, position = state["step"], state["position"]
+    lr = optimizer.param_groups[0]["lr"]
+    print(f"resumed at step {step} | position {position} | lr {lr:.2e}")
+    return step, position, state["best_val_loss"]
+
+
 def main():
     args = parse_args()
     set_seed(0)
     device = get_device()
+    name = f"ko_{args.tokenizer}"
+    path = resume_path(name)
+    if args.fresh:
+        path.unlink(missing_ok=True)
+    state = None
+    if path.exists():
+        state = torch.load(path, map_location="cpu", weights_only=True)
+        if state["max_steps"] != args.max_steps or state["tokenizer"] != name:
+            print("resume max_steps or tokenizer differs; rerun with --fresh")
+            return
     train_ids, val_ids, config = load_data(args.tokenizer)
     batch_size = args.micro_batch
     accum = args.effective_batch // batch_size
@@ -208,9 +289,12 @@ def main():
         f"micro batch {batch_size} x accum {accum}"
         f" = effective batch {args.effective_batch}"
     )
-    use_autocast = choose_precision(
-        args, train_ids, config, device, batch_size, accum
-    )
+    if state is None:
+        use_autocast = choose_precision(
+            args, train_ids, config, device, batch_size, accum
+        )
+    else:
+        use_autocast = state["use_autocast"]
     set_seed(0)
     model, optimizer, scheduler = build(config, device, args.max_steps)
     scaler = make_scaler(device, use_autocast)
@@ -218,20 +302,28 @@ def main():
     print(f"training precision: {precision}")
     generator = torch.Generator().manual_seed(0)
     batches = validation_batches(val_ids, config, batch_size)
+    step, position, best_val_loss = 0, 0, float("inf")
+    if state is not None:
+        step, position, best_val_loss = restore(
+            state, model, optimizer, scheduler, scaler, generator, device
+        )
+        del state
     model.train()
     optimizer.zero_grad(set_to_none=True)
-    position = 0
     sync(device)
     started_at = interval_at = time.perf_counter()
     total_loss, interval_steps = 0.0, 0
-    for step in range(1, args.max_steps + 1):
+    for step in range(step + 1, args.max_steps + 1):
         total_loss += train_step(
             model, optimizer, scheduler, train_ids, config, device,
             batch_size, generator, use_autocast, scaler, accum,
         )
         position += accum
         interval_steps += 1
-        if step % args.eval_interval == 0 or step == args.max_steps:
+        if (
+            step % args.eval_interval == 0 or step == args.max_steps
+            or step == args.stop_at
+        ):
             sync(device)
             seconds = (time.perf_counter() - interval_at) / interval_steps
             val_loss = evaluate(model, batches, device, use_autocast)
@@ -242,6 +334,21 @@ def main():
                 f" | val loss {val_loss:.4f} | lr {lr:.2e}"
                 f" | {seconds:.3f} s/step"
             )
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
+                save_best(name, model, config, step, val_loss)
+            save_resume(
+                name, model, optimizer, scheduler, scaler, step, position,
+                generator, device, use_autocast, args.max_steps,
+                best_val_loss,
+            )
+            if step == args.stop_at:
+                print(f"step {step} | position {position}")
+                print(f"stopped at step {step} (simulated interruption)")
+                sync(device)
+                minutes = (time.perf_counter() - started_at) / 60
+                print(f"elapsed {minutes:.2f} min")
+                return
             total_loss, interval_steps = 0.0, 0
             sync(device)
             interval_at = time.perf_counter()

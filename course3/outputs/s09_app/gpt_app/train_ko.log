@@ -1,0 +1,60 @@
+$ uv run python -m s09_app.gpt_app.train_ko --fresh
+device: mps
+ko_syllable | vocab size 2,946
+stream lengths | train 5,023,640 | val 561,959
+micro batch 32 x accum 2 = effective batch 64
+measuring fp32: 3 warmup + 5 timed steps
+decay: 26 tensors, 3,268,992 parameters
+no_decay: 50 tensors, 15,360 parameters
+measuring autocast: 3 warmup + 5 timed steps
+decay: 26 tensors, 3,268,992 parameters
+no_decay: 50 tensors, 15,360 parameters
+run        |   s/step |     loss
+fp32       |    0.245 |   7.9068
+autocast   |    0.318 |   7.9067
+use autocast: False -> keep FP32
+decay: 26 tensors, 3,268,992 parameters
+no_decay: 50 tensors, 15,360 parameters
+training precision: FP32
+step   300 | train loss 5.2060 | val loss 3.7123 | lr 3.00e-04 | 0.251 s/step
+  saved best (val loss 3.7123)
+step   600 | train loss 3.5601 | val loss 3.4492 | lr 2.98e-04 | 0.247 s/step
+  saved best (val loss 3.4492)
+step   900 | train loss 3.3704 | val loss 3.2053 | lr 2.93e-04 | 0.247 s/step
+  saved best (val loss 3.2053)
+step  1200 | train loss 3.1639 | val loss 3.0332 | lr 2.84e-04 | 0.246 s/step
+  saved best (val loss 3.0332)
+step  1500 | train loss 3.0351 | val loss 2.9290 | lr 2.72e-04 | 0.250 s/step
+  saved best (val loss 2.9290)
+step  1800 | train loss 2.9493 | val loss 2.8584 | lr 2.56e-04 | 0.247 s/step
+  saved best (val loss 2.8584)
+step  2100 | train loss 2.8827 | val loss 2.8021 | lr 2.39e-04 | 0.249 s/step
+  saved best (val loss 2.8021)
+step  2400 | train loss 2.8367 | val loss 2.7625 | lr 2.19e-04 | 0.248 s/step
+  saved best (val loss 2.7625)
+step  2700 | train loss 2.7942 | val loss 2.7280 | lr 1.98e-04 | 0.245 s/step
+  saved best (val loss 2.7280)
+step  3000 | train loss 2.7648 | val loss 2.7018 | lr 1.76e-04 | 0.251 s/step
+  saved best (val loss 2.7018)
+step  3300 | train loss 2.7377 | val loss 2.6780 | lr 1.54e-04 | 0.248 s/step
+  saved best (val loss 2.6780)
+step  3600 | train loss 2.7097 | val loss 2.6594 | lr 1.32e-04 | 0.245 s/step
+  saved best (val loss 2.6594)
+step  3900 | train loss 2.6953 | val loss 2.6465 | lr 1.11e-04 | 0.247 s/step
+  saved best (val loss 2.6465)
+step  4200 | train loss 2.6766 | val loss 2.6334 | lr 9.12e-05 | 0.248 s/step
+  saved best (val loss 2.6334)
+step  4500 | train loss 2.6654 | val loss 2.6201 | lr 7.36e-05 | 0.249 s/step
+  saved best (val loss 2.6201)
+step  4800 | train loss 2.6527 | val loss 2.6147 | lr 5.85e-05 | 0.250 s/step
+  saved best (val loss 2.6147)
+step  5100 | train loss 2.6438 | val loss 2.6074 | lr 4.63e-05 | 0.247 s/step
+  saved best (val loss 2.6074)
+step  5400 | train loss 2.6370 | val loss 2.5999 | lr 3.73e-05 | 0.250 s/step
+  saved best (val loss 2.5999)
+step  5700 | train loss 2.6276 | val loss 2.5972 | lr 3.18e-05 | 0.248 s/step
+  saved best (val loss 2.5972)
+step  6000 | train loss 2.6285 | val loss 2.5940 | lr 3.00e-05 | 0.253 s/step
+  saved best (val loss 2.5940)
+step 6000 | position 12000
+elapsed 24.93 min

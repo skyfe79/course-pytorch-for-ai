@@ -1,0 +1,12 @@
+$ uv run python -m s08_speed.speed_lab.bench_train
+device: mps
+length 256 | batch 16 | warmup 3 | steps 10 | repeats 3
+setting                |     tokens/s | last loss
+FP32                   |     71438.75 |    2.7684
+autocast (bfloat16)    |     55636.26 |    2.7690
+
+length 256 | effective batch 32 | warmup 3 | steps 10 | repeats 3 | FP32
+accum | micro batch |     tokens/s | sampled peak MB
+    1 |          32 |     71821.65 |         1355.89
+    2 |          16 |     71401.82 |          704.74
+    4 |           8 |     69985.40 |          374.21

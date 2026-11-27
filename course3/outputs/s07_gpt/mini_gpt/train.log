@@ -1,0 +1,53 @@
+$ uv run python -m s07_gpt.mini_gpt.train
+device: mps
+decay: 26 tensors, 2,716,608 parameters
+no_decay: 50 tensors, 15,360 parameters
+step     0 | lr 1.00e-06
+step   299 | lr 3.00e-04
+step   300 | lr 3.00e-04
+step  3150 | lr 1.65e-04
+step  5999 | lr 3.00e-05
+ln(V) = ln(69) = 4.2341
+step 0 | loss 4.3250
+step   300 | train loss 2.8296 | val loss 2.4395 | val bpc 3.5273 | lr 3.00e-04
+  saved best (val bpc 3.5273)
+step   600 | train loss 2.3338 | val loss 2.1574 | val bpc 3.1256 | lr 2.98e-04
+  saved best (val bpc 3.1256)
+step   900 | train loss 2.0368 | val loss 1.9204 | val bpc 2.7769 | lr 2.93e-04
+  saved best (val bpc 2.7769)
+step  1200 | train loss 1.8083 | val loss 1.8165 | val bpc 2.6205 | lr 2.84e-04
+  saved best (val bpc 2.6205)
+step  1500 | train loss 1.6724 | val loss 1.7266 | val bpc 2.4897 | lr 2.72e-04
+  saved best (val bpc 2.4897)
+step  1800 | train loss 1.5821 | val loss 1.6655 | val bpc 2.3989 | lr 2.56e-04
+  saved best (val bpc 2.3989)
+step  2100 | train loss 1.5233 | val loss 1.6317 | val bpc 2.3451 | lr 2.39e-04
+  saved best (val bpc 2.3451)
+step  2400 | train loss 1.4746 | val loss 1.5956 | val bpc 2.2941 | lr 2.19e-04
+  saved best (val bpc 2.2941)
+step  2700 | train loss 1.4390 | val loss 1.5678 | val bpc 2.2524 | lr 1.98e-04
+  saved best (val bpc 2.2524)
+step  3000 | train loss 1.4103 | val loss 1.5502 | val bpc 2.2261 | lr 1.76e-04
+  saved best (val bpc 2.2261)
+step  3300 | train loss 1.3837 | val loss 1.5352 | val bpc 2.2044 | lr 1.54e-04
+  saved best (val bpc 2.2044)
+step  3600 | train loss 1.3603 | val loss 1.5235 | val bpc 2.1868 | lr 1.32e-04
+  saved best (val bpc 2.1868)
+step  3900 | train loss 1.3460 | val loss 1.5237 | val bpc 2.1840 | lr 1.11e-04
+  saved best (val bpc 2.1840)
+step  4200 | train loss 1.3287 | val loss 1.5112 | val bpc 2.1675 | lr 9.12e-05
+  saved best (val bpc 2.1675)
+step  4500 | train loss 1.3129 | val loss 1.5036 | val bpc 2.1552 | lr 7.36e-05
+  saved best (val bpc 2.1552)
+step  4800 | train loss 1.3063 | val loss 1.4969 | val bpc 2.1473 | lr 5.85e-05
+  saved best (val bpc 2.1473)
+step  5100 | train loss 1.2981 | val loss 1.4899 | val bpc 2.1350 | lr 4.63e-05
+  saved best (val bpc 2.1350)
+step  5400 | train loss 1.2870 | val loss 1.4901 | val bpc 2.1345 | lr 3.73e-05
+  saved best (val bpc 2.1345)
+step  5700 | train loss 1.2820 | val loss 1.4893 | val bpc 2.1329 | lr 3.18e-05
+  saved best (val bpc 2.1329)
+step  6000 | train loss 1.2759 | val loss 1.4894 | val bpc 2.1336 | lr 3.00e-05
+best val bpc 2.1329 at step 5700
+saved path: checkpoints/s07_gpt/mini_gpt/gpt_best.pt
+elapsed 12.3 min

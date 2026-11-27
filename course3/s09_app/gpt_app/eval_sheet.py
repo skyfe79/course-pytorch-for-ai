@@ -1,14 +1,25 @@
+import unicodedata
+from collections import Counter
+
 import torch
 
 from common.device import get_device
 from common.seed import set_seed
 from s05_lm.lm_harness.bigram import BigramModel, train_bigram
-from s05_lm.lm_harness.lm_tools import evaluate_bpc
+from s05_lm.lm_harness.lm_tools import evaluate_bpc, generate
 from s05_lm.lm_harness.streams import load_stream
 from s07_gpt.mini_gpt.config import load_tokenizer
-from s08_speed.l06_kv_cache import BEST_PATH, load_model
+from s08_speed.l06_kv_cache import BEST_PATH, PROMPT, load_model
 from s09_app.gpt_app.compare_tokenizers import common_reviews, load_best
 from s09_app.gpt_app.ko_data import build_stream, load_reviews
+
+
+N_SAMPLES = 50
+TEMPERATURE = 0.8
+TOP_K = 20
+MAX_NEW_TOKENS = 200
+REPEAT_NGRAM = 5
+REPEAT_COUNT = 3
 
 
 def load_models():
@@ -77,15 +88,88 @@ def bpc_row(row, device):
     }
 
 
+def prompt_ids(row):
+    ids = (
+        row["tok"].encode(PROMPT) if row["bos_id"] is None
+        else [row["bos_id"]]
+    )
+    return torch.tensor([ids], dtype=torch.long)
+
+
+def is_repeated(text):
+    counts = Counter(
+        text[i:i + REPEAT_NGRAM]
+        for i in range(len(text) - REPEAT_NGRAM + 1)
+        if not text[i:i + REPEAT_NGRAM].isspace()
+    )
+    return any(count >= REPEAT_COUNT for count in counts.values())
+
+
+def is_broken(text):
+    text = unicodedata.normalize("NFC", text)
+    if "<UNK>" in text or "\ufffd" in text:
+        return True
+    return any("\u1100" <= char <= "\u11ff" for char in text)
+
+
+def sample_row(name, row):
+    model = row["model"].cpu()
+    tok = row["tok"]
+    prompt = prompt_ids(row)
+    eos_id = None if row["bos_id"] is None else tok.eos_id
+    counts = {"repeat": 0, "broken": 0}
+    examples = {"repeat": None, "broken": None}
+    for i in range(N_SAMPLES):
+        generator = torch.Generator().manual_seed(i)
+        ids = generate(
+            model, prompt, MAX_NEW_TOKENS, model.config.block_size,
+            temperature=TEMPERATURE, top_k=TOP_K, eos_id=eos_id,
+            generator=generator,
+        )[0, prompt.size(1):].tolist()
+        if ids and ids[-1] == eos_id:
+            ids = ids[:-1]
+        text = unicodedata.normalize("NFC", tok.decode(ids))
+        flags = {"repeat": is_repeated(text), "broken": is_broken(text)}
+        for rule, flagged in flags.items():
+            counts[rule] += int(flagged)
+            if flagged and examples[rule] is None:
+                examples[rule] = text[:80].replace("\n", "\\n")
+                examples[rule] = examples[rule].replace("\r", "\\r")
+    for rule, example in examples.items():
+        print(f"{name}: {rule} example: {example or 'none'}")
+    return {
+        "repeat_pct": 100 * counts["repeat"] / N_SAMPLES,
+        "broken_pct": 100 * counts["broken"] / N_SAMPLES,
+        "samples": N_SAMPLES,
+    }
+
+
+def print_sampling_settings():
+    print(
+        f"Samples: {N_SAMPLES} | seeds 0..{N_SAMPLES - 1} | cpu | "
+        f"temperature {TEMPERATURE} | top_k {TOP_K} | "
+        f"max_new_tokens {MAX_NEW_TOKENS}"
+    )
+    print(f"Prompts: en_char {PROMPT!r} | ko_* <BOS> only; stop at <EOS>")
+    print(
+        f"Repeat: character n-gram {REPEAT_NGRAM}, "
+        f"count >= {REPEAT_COUNT}; skip whitespace-only n-grams"
+    )
+    print("Broken: <UNK>, U+FFFD, or U+1100-U+11FF remaining after NFC")
+
+
 def print_table(rows):
     print(
         f"{'model':<12} | {'val BPC':>7} | {'bigram BPC':>10} | {'pass':>4}"
+        f" | {'repeat %':>8} | {'broken %':>8} | {'samples':>7}"
     )
     for name, row in rows.items():
         passed = "yes" if row["passed"] else "no"
         print(
             f"{name:<12} | {row['model_bpc']:>7.4f} | "
-            f"{row['bigram_bpc']:>10.4f} | {passed:>4}"
+            f"{row['bigram_bpc']:>10.4f} | {passed:>4} | "
+            f"{row['repeat_pct']:>8.1f} | {row['broken_pct']:>8.1f} | "
+            f"{row['samples']:>7}"
         )
 
 
@@ -97,6 +181,9 @@ def main():
     device = get_device()
     for row in rows.values():
         row.update(bpc_row(row, device))
+    print_sampling_settings()
+    for name, row in rows.items():
+        row.update(sample_row(name, row))
     print_table(rows)
 
 

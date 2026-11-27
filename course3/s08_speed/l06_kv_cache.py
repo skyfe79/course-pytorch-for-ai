@@ -13,6 +13,7 @@ PROMPT = "ROMEO:"
 NEW_TOKENS = 60
 TEMPERATURE = 0.8
 SHOW_STEPS = 5
+LIMIT_NEW_TOKENS = 300
 
 
 def show_one_query_mask():
@@ -113,20 +114,61 @@ def sample_next(logits, generator):
     )
 
 
-def generate_cached(model, prompt_ids, new_tokens, generator):
+@torch.no_grad()
+def generate_cached(
+    model, prompt_ids, new_tokens, generator, mode="stop", verbose=True,
+    stats=None,
+):
+    block_size = model.config.block_size
     logits, cache = prefill(model, prompt_ids)
     ids = [prompt_ids]
+    cache_steps = 0
+    recompute_steps = 0
     for step in range(new_tokens):
+        if cache is None or cache[0][0].size(2) >= block_size:
+            if mode == "stop":
+                break
+            cache = None
+            window = torch.cat(ids, dim=1)[:, -block_size:]
+            logits = model(window)[:, -1]
+            recompute_steps += 1
         next_id = sample_next(logits, generator)
         position = prompt_ids.size(1) + step
-        logits, cache = decode_step(model, next_id, position, cache)
+        if cache is not None:
+            logits, cache = decode_step(model, next_id, position, cache)
+            cache_steps += 1
         ids.append(next_id)
-        if step < SHOW_STEPS or step == new_tokens - 1:
+        if verbose and (step < SHOW_STEPS or step == new_tokens - 1):
             print(
                 f"step {step + 1:2d} | position {position:3d} | "
                 f"cache tokens {cache[0][0].size(2):3d}"
             )
+    if stats is not None:
+        stats.update(
+            cache_steps=cache_steps, recompute_steps=recompute_steps
+        )
     return torch.cat(ids, dim=1), cache
+
+
+def show_block_size_limit(model, prompt_ids):
+    print(f"\nblock size limit: {model.config.block_size}")
+    for mode in ("stop", "recompute"):
+        generator = torch.Generator().manual_seed(0)
+        stats = {}
+        ids, _ = generate_cached(
+            model, prompt_ids, LIMIT_NEW_TOKENS, generator,
+            mode=mode, verbose=False, stats=stats,
+        )
+        generated_tokens = ids.size(1) - prompt_ids.size(1)
+        print(
+            f"{mode}: generated tokens {generated_tokens} | "
+            f"total length {ids.size(1)}"
+        )
+        if mode == "recompute":
+            print(
+                f"cache steps {stats['cache_steps']} | "
+                f"recompute steps {stats['recompute_steps']}"
+            )
 
 
 @torch.no_grad()
@@ -150,6 +192,8 @@ def main():
         f"{prompt_tokens} + {NEW_TOKENS} = {cache_tokens}"
     )
     assert cache_tokens == prompt_tokens + NEW_TOKENS
+
+    show_block_size_limit(model, prompt_ids)
 
 
 if __name__ == "__main__":

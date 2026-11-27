@@ -28,3 +28,8 @@ Hear him!
 COMINIUS:
 The all the Duke of France, let's her 
 cache tokens = prompt + generated: 6 + 60 = 66
+
+block size limit: 256
+stop: generated tokens 250 | total length 256
+recompute: generated tokens 300 | total length 306
+cache steps 250 | recompute steps 50

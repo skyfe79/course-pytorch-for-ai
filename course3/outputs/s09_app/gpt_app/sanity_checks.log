@@ -1,0 +1,15 @@
+$ uv run python -m s09_app.gpt_app.sanity_checks
+
+ko_syllable | V 2,946
+input shape: (32, 256)
+target shape: (32, 256)
+logits shape: (32, 256, 2946)
+V: 2,946
+shapes passed
+
+ko_jamo | V 555
+input shape: (32, 256)
+target shape: (32, 256)
+logits shape: (32, 256, 555)
+V: 555
+shapes passed

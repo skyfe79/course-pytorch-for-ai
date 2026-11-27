@@ -1,0 +1,15 @@
+$ uv run python -m s07_gpt.mini_gpt.score
+device: mps
+bigram (en_char) val bpc: 3.5810
+checkpoint: checkpoints/s07_gpt/mini_gpt/gpt_best.pt (step 5700, val bpc at save 2.1329)
+mini_gpt (en_char) val bpc: 2.1329
+block size: bigram 256, mini_gpt 256
+model            corpus               unit              val_bpc
+---------------------------------------------------------------
+bigram           Tiny Shakespeare     en_char            3.5810
+bigram           NSMC                 ko_syllable        5.2782
+bigram           NSMC                 ko_jamo            6.9227
+mini_gpt         Tiny Shakespeare     en_char            2.1329
+bigram - mini_gpt: 1.4481 bits per character
+passed: True
+Saved: outputs/s05_lm/lm_harness/scoreboard.tsv

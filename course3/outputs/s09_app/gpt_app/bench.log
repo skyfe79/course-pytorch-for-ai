@@ -1,0 +1,10 @@
+$ uv run python -m s09_app.gpt_app.bench
+device: mps
+new tokens <= 200 | top_k 1 | warmup 2 | repeats 5
+
+Generation (new tokens in returned text; EOS excluded)
+device | model | new tokens |  median ms | ms per token
+cpu    | en    |        200 |     197.83 |         0.99
+cpu    | ko    |         50 |      43.36 |         0.87
+mps    | en    |        200 |     596.69 |         2.98
+mps    | ko    |         50 |     122.18 |         2.44

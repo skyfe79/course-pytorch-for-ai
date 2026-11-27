@@ -10,6 +10,9 @@ from s07_gpt.mini_gpt.model import GPT
 
 BEST_PATH = Path("checkpoints/s07_gpt/mini_gpt/gpt_best.pt")
 PROMPT = "ROMEO:"
+NEW_TOKENS = 60
+TEMPERATURE = 0.8
+SHOW_STEPS = 5
 
 
 def split_heads(t, n_heads):
@@ -17,19 +20,22 @@ def split_heads(t, n_heads):
     return t.view(B, T, n_heads, C // n_heads).transpose(1, 2)
 
 
-def attend(attn, x):
+def attend(attn, x, past=None):
     B, T, C = x.shape
     q, k, v = attn.qkv(x).chunk(3, dim=-1)
     q = split_heads(q, attn.n_heads)
     k = split_heads(k, attn.n_heads)
     v = split_heads(v, attn.n_heads)
+    if past is not None:
+        k = torch.cat([past[0], k], dim=2)
+        v = torch.cat([past[1], v], dim=2)
     out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
     out = out.transpose(1, 2).contiguous().view(B, T, C)
     return attn.proj(out), (k, v)
 
 
-def block_step(block, x):
-    h, kv = attend(block.attn, block.ln1(x))
+def block_step(block, x, past=None):
+    h, kv = attend(block.attn, block.ln1(x), past)
     x = x + h
     x = x + block.mlp(block.ln2(x))
     return x, kv
@@ -74,12 +80,55 @@ def show_prefill(model, tok):
 
 
 @torch.no_grad()
+def decode_step(model, token_id, position, cache):
+    x = embed(model, token_id, position)
+    for i, block in enumerate(model.blocks):
+        x, cache[i] = block_step(block, x, cache[i])
+    logits = model.lm_head(model.ln_f(x))
+    return logits[:, -1], cache
+
+
+def sample_next(logits, generator):
+    return torch.multinomial(
+        F.softmax(logits / TEMPERATURE, dim=-1), 1, generator=generator
+    )
+
+
+def generate_cached(model, prompt_ids, new_tokens, generator):
+    logits, cache = prefill(model, prompt_ids)
+    ids = [prompt_ids]
+    for step in range(new_tokens):
+        next_id = sample_next(logits, generator)
+        position = prompt_ids.size(1) + step
+        logits, cache = decode_step(model, next_id, position, cache)
+        ids.append(next_id)
+        if step < SHOW_STEPS or step == new_tokens - 1:
+            print(
+                f"step {step + 1:2d} | position {position:3d} | "
+                f"cache tokens {cache[0][0].size(2):3d}"
+            )
+    return torch.cat(ids, dim=1), cache
+
+
+@torch.no_grad()
 def main():
     set_seed(0)
     model, _ = load_model()
     tok = load_tokenizer()
     print("prefill")
-    show_prefill(model, tok)
+    prompt_ids = show_prefill(model, tok)
+    print("\ndecode")
+    generator = torch.Generator().manual_seed(0)
+    ids, cache = generate_cached(model, prompt_ids, NEW_TOKENS, generator)
+    print("\ngenerated with the cache")
+    print(tok.decode(ids[0].tolist()))
+    prompt_tokens = prompt_ids.size(1)
+    cache_tokens = cache[0][0].size(2)
+    print(
+        f"cache tokens = prompt + generated: "
+        f"{prompt_tokens} + {NEW_TOKENS} = {cache_tokens}"
+    )
+    assert cache_tokens == prompt_tokens + NEW_TOKENS
 
 
 if __name__ == "__main__":

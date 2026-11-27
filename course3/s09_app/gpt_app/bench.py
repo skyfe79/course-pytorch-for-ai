@@ -15,6 +15,19 @@ NEW_TOKENS = 200
 TOP_K = 1
 WARMUP = 2
 REPEATS = 5
+LOAD_REPEATS = 5
+
+
+def time_load(ckpt_path, device, repeats):
+    seconds = []
+    for _ in range(repeats):
+        sync(device)
+        started_at = time.perf_counter()
+        model, tokenizer = load_model(ckpt_path, device)
+        sync(device)
+        seconds.append(time.perf_counter() - started_at)
+        del model, tokenizer
+    return seconds
 
 
 def time_generate(model, tokenizer, prompt, device, warmup, repeats,
@@ -51,6 +64,7 @@ def main():
     new_tokens = 25 if args.quick else NEW_TOKENS
     warmup = 1 if args.quick else WARMUP
     repeats = 1 if args.quick else REPEATS
+    load_repeats = 2 if args.quick else LOAD_REPEATS
     device = get_device()
     devices = [torch.device("cpu")]
     if device.type != "cpu":
@@ -59,8 +73,26 @@ def main():
         print("No accelerator available; CPU only.")
     print(
         f"new tokens <= {new_tokens} | top_k {TOP_K} | "
-        f"warmup {warmup} | repeats {repeats}"
+        f"warmup {warmup} | repeats {repeats} | load repeats {load_repeats}"
     )
+    print("\nModel load")
+    repeat_headers = " | ".join(
+        f"{f'load {index + 1} ms':>10}" for index in range(load_repeats)
+    )
+    print(
+        f"{'device':<6} | {'model':<5} | {repeat_headers} | "
+        f"{'median ms':>10}"
+    )
+    for device in devices:
+        for language in PROMPTS:
+            seconds = time_load(INFER_PATHS[language], device, load_repeats)
+            repeat_values = " | ".join(
+                f"{value * 1000:>10.2f}" for value in seconds
+            )
+            print(
+                f"{str(device):<6} | {language:<5} | {repeat_values} | "
+                f"{statistics.median(seconds) * 1000:>10.2f}"
+            )
     print("\nGeneration (new tokens in returned text; EOS excluded)")
     print(
         f"{'device':<6} | {'model':<5} | {'new tokens':>10} | "

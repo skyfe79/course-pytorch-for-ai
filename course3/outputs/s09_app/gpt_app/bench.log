@@ -1,10 +1,17 @@
 $ uv run python -m s09_app.gpt_app.bench
 device: mps
-new tokens <= 200 | top_k 1 | warmup 2 | repeats 5
+new tokens <= 200 | top_k 1 | warmup 2 | repeats 5 | load repeats 5
+
+Model load
+device | model |  load 1 ms |  load 2 ms |  load 3 ms |  load 4 ms |  load 5 ms |  median ms
+cpu    | en    |      53.33 |      49.57 |      49.27 |      49.47 |      51.73 |      49.57
+cpu    | ko    |      68.37 |      67.31 |      68.09 |      67.53 |      66.93 |      67.53
+mps    | en    |      79.62 |      71.59 |      69.96 |      70.56 |      69.10 |      70.56
+mps    | ko    |      88.87 |      90.95 |      90.72 |      91.26 |      89.83 |      90.72
 
 Generation (new tokens in returned text; EOS excluded)
 device | model | new tokens |  median ms | ms per token
-cpu    | en    |        200 |     197.83 |         0.99
-cpu    | ko    |         50 |      43.36 |         0.87
-mps    | en    |        200 |     596.69 |         2.98
-mps    | ko    |         50 |     122.18 |         2.44
+cpu    | en    |        200 |     161.24 |         0.81
+cpu    | ko    |         50 |      40.56 |         0.81
+mps    | en    |        200 |     557.44 |         2.79
+mps    | ko    |         50 |     194.32 |         3.89

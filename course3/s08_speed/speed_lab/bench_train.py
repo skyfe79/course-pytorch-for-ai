@@ -11,6 +11,7 @@ from s05_lm.lm_harness.lm_tools import get_batch
 from s05_lm.lm_harness.streams import load_stream
 from s07_gpt.mini_gpt.config import make_config
 from s07_gpt.mini_gpt.model import GPT
+from s08_speed.l02_autocast import pick_amp_dtype
 
 
 BATCH_SIZE = 16
@@ -27,19 +28,31 @@ def sync(device):
 
 
 def time_training(model, optimizer, data, config, device, batch_size,
-                  steps, warmup, generator):
+                  steps, warmup, generator, use_autocast=False, dtype=None):
     model.train()
+    use_scaler = (
+        use_autocast and dtype == torch.float16 and device.type == "cuda"
+    )
+    scaler = torch.amp.GradScaler("cuda") if use_scaler else None
 
     def run_step():
         x, y = get_batch(data, batch_size, config.block_size, generator)
         x, y = x.to(device), y.to(device)
-        logits = model(x)
-        loss = F.cross_entropy(
-            logits.view(-1, logits.size(-1)), y.view(-1)
-        )
+        with torch.autocast(
+            device_type=device.type, dtype=dtype, enabled=use_autocast
+        ):
+            logits = model(x)
+            loss = F.cross_entropy(
+                logits.view(-1, logits.size(-1)), y.view(-1)
+            )
         optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-        optimizer.step()
+        if scaler is None:
+            loss.backward()
+            optimizer.step()
+        else:
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
         return loss.detach()
 
     for _ in range(warmup):
@@ -54,7 +67,8 @@ def time_training(model, optimizer, data, config, device, batch_size,
     return tokens / seconds, last_loss.item()
 
 
-def measure(data, config, device, batch_size, steps, warmup, repeats):
+def measure(data, config, device, batch_size, steps, warmup, repeats,
+            use_autocast=False, dtype=None):
     set_seed(0)
     model = GPT(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
@@ -63,7 +77,7 @@ def measure(data, config, device, batch_size, steps, warmup, repeats):
     for _ in range(repeats):
         tokens_per_sec, last_loss = time_training(
             model, optimizer, data, config, device, batch_size,
-            steps, warmup, generator,
+            steps, warmup, generator, use_autocast=use_autocast, dtype=dtype,
         )
         rates.append(tokens_per_sec)
     return statistics.median(rates), last_loss
@@ -83,10 +97,19 @@ def main():
         f"length {config.block_size} | batch {BATCH_SIZE} | "
         f"warmup {warmup} | steps {steps} | repeats {repeats}"
     )
-    tokens_per_sec, _ = measure(
-        data, config, device, BATCH_SIZE, steps, warmup, repeats,
-    )
-    print(f"FP32 | tokens/s {tokens_per_sec:.2f}")
+    dtype = pick_amp_dtype(device.type)
+    dtype_name = str(dtype).removeprefix("torch.")
+    print(f"{'setting':<22} | {'tokens/s':>12} | {'last loss':>9}")
+    for setting, use_autocast in (
+        ("FP32", False), (f"autocast ({dtype_name})", True),
+    ):
+        tokens_per_sec, last_loss = measure(
+            data, config, device, BATCH_SIZE, steps, warmup, repeats,
+            use_autocast=use_autocast, dtype=dtype,
+        )
+        print(
+            f"{setting:<22} | {tokens_per_sec:>12.2f} | {last_loss:>9.4f}"
+        )
 
 
 if __name__ == "__main__":

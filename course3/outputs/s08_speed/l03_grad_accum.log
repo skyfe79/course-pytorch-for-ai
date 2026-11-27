@@ -1,0 +1,16 @@
+device: mps
+after micro-batch 1: weight.grad = [2.3391, -0.1574, -0.3424]
+after micro-batch 2: weight.grad = [0.4928, 0.2395, -0.2812]
+after micro-batch 3: weight.grad = [-0.0026, 0.7399, -1.1398]
+after micro-batch 4: weight.grad = [1.0357, 3.1651, -1.0212]
+sum of separate grads: [1.0357, 3.1651, -1.0212]
+match: True
+micro batch 8 x 4 steps = effective batch 32
+opt step 1 | micro-batches 4 | lr 1.50e-04 | loss 4.3172 | grad norm 7.878
+opt step 2 | micro-batches 8 | lr 3.00e-04 | loss 3.8689 | grad norm 4.797
+opt step 3 | micro-batches 12 | lr 3.00e-04 | loss 3.6405 | grad norm 2.061
+opt step 4 | micro-batches 16 | lr 2.60e-04 | loss 3.5421 | grad norm 1.761
+opt step 5 | micro-batches 20 | lr 1.65e-04 | loss 3.4953 | grad norm 1.598
+opt step 6 | micro-batches 24 | lr 6.95e-05 | loss 3.4096 | grad norm 1.928
+dropout 0.0: max grad diff 1.90e-07 | max param diff 1.52e-05 | grads allclose(atol=1e-06) True
+dropout 0.1: max grad diff 2.04e-02 | max param diff 6.00e-04 | grads allclose(atol=1e-06) False

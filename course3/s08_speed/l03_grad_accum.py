@@ -1,3 +1,6 @@
+import copy
+import dataclasses
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -13,6 +16,7 @@ from s07_gpt.mini_gpt.train import MIN_LR_RATIO, make_lr_lambda
 
 ACCUM_STEPS = 4
 MICRO_BATCH = 8
+ATOL = 1e-6
 
 
 def show_grad_sum():
@@ -69,6 +73,46 @@ def train_accum(model, train, config, device, accum_steps, micro_batch,
     return losses
 
 
+def one_step(model, x, y, accum_steps):
+    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+    optimizer.zero_grad(set_to_none=True)
+    for mx, my in zip(x.chunk(accum_steps), y.chunk(accum_steps)):
+        logits = model(mx)
+        loss = F.cross_entropy(
+            logits.view(-1, logits.size(-1)), my.view(-1)
+        ) / accum_steps
+        loss.backward()
+    optimizer.step()
+
+
+def compare(config, train, device, dropout):
+    config = dataclasses.replace(config, dropout=dropout)
+    set_seed(0)
+    model_a = GPT(config).to(device)
+    model_b = copy.deepcopy(model_a)
+    x, y = get_batch(
+        train, MICRO_BATCH * ACCUM_STEPS, config.block_size,
+        torch.Generator().manual_seed(1),
+    )
+    x, y = x.to(device), y.to(device)
+    torch.manual_seed(0)
+    one_step(model_a, x, y, 1)
+    torch.manual_seed(0)
+    one_step(model_b, x, y, ACCUM_STEPS)
+    pairs = list(zip(model_a.parameters(), model_b.parameters()))
+    grad_diff = max((a.grad - b.grad).abs().max().item() for a, b in pairs)
+    param_diff = max((a - b).abs().max().item() for a, b in pairs)
+    ok = all(
+        torch.allclose(a.grad, b.grad, atol=ATOL, rtol=0) for a, b in pairs
+    )
+    print(
+        f"dropout {dropout}: max grad diff {grad_diff:.2e} | "
+        f"max param diff {param_diff:.2e} | "
+        f"grads allclose(atol={ATOL}) {ok}"
+    )
+    return grad_diff, ok
+
+
 def main():
     set_seed(0)
     device = get_device()
@@ -85,6 +129,8 @@ def main():
         model, train, config, device, ACCUM_STEPS, MICRO_BATCH, 6,
         torch.Generator().manual_seed(0),
     )
+    compare(config, train, device, 0.0)
+    compare(config, train, device, config.dropout)
 
 
 if __name__ == "__main__":

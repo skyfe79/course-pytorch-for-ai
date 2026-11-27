@@ -1,0 +1,8 @@
+$ uv run python -m s09_app.gpt_app.compare_tokenizers
+ko_syllable: checkpoint step 6000
+ko_jamo: checkpoint step 6000
+Val reviews: 14963 | kept: 14915 | excluded: 48 (0.32%)
+device: mps
+model        |   tokens |    chars |     BPC | chars/token | chars/256
+ko_syllable  |   559004 |   544089 |  3.8487 |      0.9733 |     249.2
+ko_jamo      |  1108347 |   544089 |  4.1674 |      0.4909 |     125.7

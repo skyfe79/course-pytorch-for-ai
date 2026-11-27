@@ -1,0 +1,15 @@
+$ uv run python -m s07_gpt.mini_gpt.embedding_pca
+checkpoint: checkpoints/s07_gpt/mini_gpt/gpt_best.pt (step 5700)
+embedding: (69, 192)
+tied with lm_head: True
+untrained: PC1+PC2 explain 6.8% of the variance (PC1 3.5%, PC2 3.3%)
+  vowel  n=5   spread 1.03
+  upper  n=26  spread 0.83
+  lower  n=21  spread 1.30
+  punct  n=13  spread 0.85
+trained: PC1+PC2 explain 21.8% of the variance (PC1 14.2%, PC2 7.7%)
+  vowel  n=5   spread 0.26
+  upper  n=26  spread 0.49
+  lower  n=21  spread 0.61
+  punct  n=13  spread 0.74
+Saved: outputs/s07_gpt/mini_gpt/embedding_pca.png

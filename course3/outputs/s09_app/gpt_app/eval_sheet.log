@@ -16,7 +16,9 @@ ko_syllable: repeat example: none
 ko_syllable: broken example: none
 ko_jamo: repeat example: none
 ko_jamo: broken example: none
-model        | val BPC | bigram BPC | pass | repeat % | broken % | samples
-en_char      |  2.1329 |     3.5810 |  yes |     34.0 |      0.0 |      50
-ko_syllable  |  3.8487 |     5.2737 |  yes |      0.0 |      0.0 |      50
-ko_jamo      |  4.1674 |     6.9195 |  yes |      0.0 |      0.0 |      50
+Speed: 200 new tokens | warmup 1 | repeats 3 | median seconds | eos_id=None | temperature 0.8 | top_k 20
+model        | val BPC | bigram BPC | pass | repeat % | broken % | samples | tokens/s | memory MB
+en_char      |  2.1329 |     3.5810 |  yes |     34.0 |      0.0 |      50 |   220.60 |     10.93
+ko_syllable  |  3.8487 |     5.2737 |  yes |      0.0 |      0.0 |      50 |   233.56 |     13.17
+ko_jamo      |  4.1674 |     6.9195 |  yes |      0.0 |      0.0 |      50 |   241.29 |     11.30
+mps: sampled peak of current allocation, not a true peak; speed and memory on this machine

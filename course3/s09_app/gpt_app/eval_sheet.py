@@ -1,3 +1,6 @@
+import gc
+import statistics
+import time
 import unicodedata
 from collections import Counter
 
@@ -10,6 +13,7 @@ from s05_lm.lm_harness.lm_tools import evaluate_bpc, generate
 from s05_lm.lm_harness.streams import load_stream
 from s07_gpt.mini_gpt.config import load_tokenizer
 from s08_speed.l06_kv_cache import BEST_PATH, PROMPT, load_model
+from s08_speed.speed_lab.bench_train import read_memory, sync
 from s09_app.gpt_app.compare_tokenizers import common_reviews, load_best
 from s09_app.gpt_app.ko_data import build_stream, load_reviews
 
@@ -20,6 +24,10 @@ TOP_K = 20
 MAX_NEW_TOKENS = 200
 REPEAT_NGRAM = 5
 REPEAT_COUNT = 3
+SPEED_TOKENS = 200
+WARMUP = 1
+REPEATS = 3
+MEMORY_CHUNK = 10
 
 
 def load_models():
@@ -158,18 +166,70 @@ def print_sampling_settings():
     print("Broken: <UNK>, U+FFFD, or U+1100-U+11FF remaining after NFC")
 
 
+def measure_speed(model, prompt_ids, device):
+    model.to(device).eval()
+    prompt = prompt_ids.to(device)
+    block_size = model.config.block_size
+    if prompt.size(1) + SPEED_TOKENS > block_size:
+        raise ValueError("Speed prompt and tokens must fit block_size.")
+
+    def run(sample_memory=False):
+        idx = prompt
+        sampled_peak = 0
+        chunk = MEMORY_CHUNK if device.type == "mps" else SPEED_TOKENS
+        for start in range(0, SPEED_TOKENS, chunk):
+            idx = generate(
+                model, idx, min(chunk, SPEED_TOKENS - start), block_size,
+                temperature=TEMPERATURE, top_k=TOP_K, eos_id=None,
+                generator=None,
+            )
+            if sample_memory and device.type == "mps":
+                sampled_peak = max(sampled_peak, read_memory(device))
+        return sampled_peak
+
+    for i in range(WARMUP):
+        torch.manual_seed(i)
+        run()
+    sync(device)
+    gc.collect()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+    elif device.type == "mps":
+        torch.mps.empty_cache()
+    seconds = []
+    sampled_peak = 0
+    for i in range(REPEATS):
+        torch.manual_seed(i)
+        sync(device)
+        started_at = time.perf_counter()
+        memory = run(sample_memory=True)
+        sync(device)
+        seconds.append(time.perf_counter() - started_at)
+        sampled_peak = max(sampled_peak, memory)
+    memory = sampled_peak if device.type == "mps" else read_memory(device)
+    return {
+        "tokens_per_sec": SPEED_TOKENS / statistics.median(seconds),
+        "memory_mb": None if memory is None else memory / 1_000_000,
+    }
+
+
 def print_table(rows):
     print(
         f"{'model':<12} | {'val BPC':>7} | {'bigram BPC':>10} | {'pass':>4}"
         f" | {'repeat %':>8} | {'broken %':>8} | {'samples':>7}"
+        f" | {'tokens/s':>8} | {'memory MB':>9}"
     )
     for name, row in rows.items():
         passed = "yes" if row["passed"] else "no"
+        memory = row["memory_mb"]
+        memory_text = "n/a" if memory is None else f"{memory:.2f}"
         print(
             f"{name:<12} | {row['model_bpc']:>7.4f} | "
             f"{row['bigram_bpc']:>10.4f} | {passed:>4} | "
             f"{row['repeat_pct']:>8.1f} | {row['broken_pct']:>8.1f} | "
-            f"{row['samples']:>7}"
+            f"{row['samples']:>7} | {row['tokens_per_sec']:>8.2f} | "
+            f"{memory_text:>9}"
         )
 
 
@@ -184,7 +244,21 @@ def main():
     print_sampling_settings()
     for name, row in rows.items():
         row.update(sample_row(name, row))
+    print(
+        f"Speed: {SPEED_TOKENS} new tokens | warmup {WARMUP} | "
+        f"repeats {REPEATS} | median seconds | eos_id=None | "
+        f"temperature {TEMPERATURE} | top_k {TOP_K}"
+    )
+    for row in rows.values():
+        row.update(measure_speed(row["model"], prompt_ids(row), device))
+        row["model"].cpu()
     print_table(rows)
+    memory_method = {
+        "cuda": "peak allocated",
+        "mps": "sampled peak of current allocation, not a true peak",
+        "cpu": "not measured",
+    }[device.type]
+    print(f"{device}: {memory_method}; speed and memory on this machine")
 
 
 if __name__ == "__main__":

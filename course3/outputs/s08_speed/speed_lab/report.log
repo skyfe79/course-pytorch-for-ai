@@ -1,0 +1,33 @@
+$ uv run python -m s08_speed.speed_lab.report
+device: mps
+length 256 | batch 16 | warmup 3 | steps 10 | repeats 3
+setting                |     tokens/s | last loss
+FP32                   |     66992.84 |    2.7684
+autocast (bfloat16)    |     54751.46 |    2.7689
+
+length 256 | effective batch 32 | warmup 3 | steps 10 | repeats 3 | FP32
+accum | micro batch |     tokens/s | sampled peak MB
+    1 |          32 |     71328.94 |         1355.89
+    2 |          16 |     63817.45 |          704.74
+    4 |           8 |     53892.83 |          374.21
+cached vs uncached logits (cpu)
+PASS: cached logits match uncached logits | checked steps 61 | rtol=0.0001 | atol=1e-05
+max abs diff: 3.81e-06
+device: mps
+prompt 6 tokens | warmup 1 | repeats 5 | greedy
+new tokens |  cached ms | uncached ms | uncached / cached
+        25 |      21.35 |       45.59 |              2.13
+        50 |      41.55 |       80.43 |              1.94
+       100 |      77.92 |      167.31 |              2.15
+       150 |     116.65 |      253.97 |              2.18
+       200 |     166.20 |      364.86 |              2.20
+       250 |     199.06 |      462.56 |              2.32
+
+training throughput
+setting                |     tokens/s |    memory MB
+FP32                   |     66992.84 |       693.82
+autocast (bfloat16)    |     54751.46 |       594.28
+FP32 accum 1           |     71328.94 |      1355.89
+FP32 accum 2           |     63817.45 |       704.74
+FP32 accum 4           |     53892.83 |       374.21
+saved: outputs/s08_speed/speed_lab/generate_latency.png

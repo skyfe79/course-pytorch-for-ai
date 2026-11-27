@@ -6,3 +6,17 @@ device: mps
 model        |   tokens |    chars |     BPC | chars/token | chars/256
 ko_syllable  |   559004 |   544089 |  3.8487 |      0.9733 |     249.2
 ko_jamo      |  1108347 |   544089 |  4.1674 |      0.4909 |     125.7
+
+Samples: seed 0 | temperature 0.8 | top_k 20 | max_new_tokens 200 | device cpu
+
+Prompt: 이 영화
+syllable: 이 영화를 보여줬다. 감동이라는 것이 좋다.
+jamo:     이 영화가 별로!!
+
+Prompt: 배우들 연기가
+syllable: 배우들 연기가 정말 훌륭한 영화
+jamo:     배우들 연기가 좋았다.
+
+Prompt: 스토리는
+syllable: 스토리는 정말 그닥...
+jamo:     스토리는 좀 지루함에대한 것은 아니다

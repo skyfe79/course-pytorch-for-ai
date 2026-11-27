@@ -1,4 +1,5 @@
 import inspect
+import time
 
 import gradio as gr
 import torch
@@ -9,6 +10,12 @@ from s08_speed.l06_kv_cache import generate_cached, load_model
 
 SEED = 0
 NEW_TOKENS = 200
+PROMPTS = ("ROMEO:", "JULIET:", "KING:")
+
+load_start = time.perf_counter()
+MODEL, _ = load_model()
+TOKENIZER = load_tokenizer()
+LOAD_SECONDS = time.perf_counter() - load_start
 
 
 def shout(prompt):
@@ -26,10 +33,14 @@ def generate_text(model, tok, prompt):
     return tok.decode(ids[0].tolist())
 
 
-def respond(prompt):
+def respond_reload(prompt):
     model, _ = load_model()
     tok = load_tokenizer()
     return generate_text(model, tok, prompt)
+
+
+def respond(prompt):
+    return generate_text(MODEL, TOKENIZER, prompt)
 
 
 def build_app(fn):
@@ -51,6 +62,25 @@ def show_wiring(demo):
     )
 
 
+def time_requests(fn, prompts):
+    seconds = []
+    for prompt in prompts:
+        start = time.perf_counter()
+        fn(prompt)
+        seconds.append(time.perf_counter() - start)
+    return seconds
+
+
+def compare_load_places():
+    print(f"one-time load seconds: {LOAD_SECONDS:.3f}")
+    for fn in (respond_reload, respond):
+        seconds = time_requests(fn, PROMPTS)
+        values = ", ".join(f"{value:.3f}" for value in seconds)
+        print(f"{fn.__name__} request seconds: {values}")
+        mean = sum(seconds) / len(seconds)
+        print(f"{fn.__name__} mean seconds: {mean:.3f}")
+
+
 def main():
     demo = build_app(shout)
     show_wiring(demo)
@@ -58,6 +88,7 @@ def main():
     demo = build_app(respond)
     show_wiring(demo)
     print("\n".join(respond("ROMEO:").splitlines()[:3]))
+    compare_load_places()
     return demo
 
 

@@ -1,3 +1,5 @@
+import math
+
 import torch
 import torch.nn.functional as F
 
@@ -36,6 +38,12 @@ def show_autocast_dtypes(device):
 def train_steps(model, train, config, device, amp_dtype, use_amp, steps,
                 batch_size, generator):
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+    use_scaler = (use_amp and amp_dtype == torch.float16
+                  and device.type == "cuda")
+    scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
+    name = str(amp_dtype).removeprefix("torch.") if use_amp else "float32"
+    print("scaler: on" if use_scaler else
+          f"scaler: off ({name} on {device.type})")
     losses = []
     for step in range(steps):
         x, y = get_batch(train, batch_size, config.block_size, generator)
@@ -50,8 +58,9 @@ def train_steps(model, train, config, device, amp_dtype, use_amp, steps,
         if step == 0:
             print(f"logits dtype: {logits.dtype} | loss dtype: {loss.dtype}")
         optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-        optimizer.step()
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
         losses.append(loss.item())
     return losses
 
@@ -64,12 +73,17 @@ def main():
     show_autocast_dtypes(device)
     _, train, _ = load_stream("en_char", "train")
     config = make_config()
-    model = GPT(config).to(device)
-    losses = train_steps(
-        model, train, config, device, amp_dtype, True, 20, 16,
-        torch.Generator().manual_seed(0),
-    )
-    print(f"first loss: {losses[0]:.4f} | last loss: {losses[-1]:.4f}")
+    for dtype in (amp_dtype, torch.float16):
+        set_seed(0)
+        model = GPT(config).to(device)
+        losses = train_steps(
+            model, train, config, device, dtype, True, 20, 16,
+            torch.Generator().manual_seed(0),
+        )
+        print(
+            f"{dtype}: first {losses[0]:.4f} | last {losses[-1]:.4f}"
+            f" | finite: {all(math.isfinite(loss) for loss in losses)}"
+        )
 
 
 if __name__ == "__main__":

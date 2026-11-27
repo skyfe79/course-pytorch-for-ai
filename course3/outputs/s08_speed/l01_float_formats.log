@@ -1,0 +1,9 @@
+dtype      bits          max        eps       tiny
+float32      32  3.40282e+38  1.192e-07  1.175e-38
+float16      16        65504  0.0009766  6.104e-05
+bfloat16     16  3.38953e+38   0.007812  1.175e-38
+
+1 + 1e-4 in float16:         1.0 (equal to 1: True)
+Overflow (70000):            inf
+Underflow (1e-8):            0.0
+Scaled (1e-8 * 65536):       0.0006551742553710938

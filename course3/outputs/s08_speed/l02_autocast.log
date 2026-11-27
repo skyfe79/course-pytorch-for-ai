@@ -1,0 +1,25 @@
+device: mps
+amp dtype for mps: torch.bfloat16
+operation          dtype           
+input              torch.float32   
+matmul             torch.bfloat16  
+softmax            torch.float32   
+layer_norm         torch.float32   
+chosen amp         torch.bfloat16  
+scaler: off (bfloat16 on mps)
+logits dtype: torch.bfloat16 | loss dtype: torch.float32
+torch.bfloat16: first 4.3124 | last 3.0459 | finite: True
+scaler: off (float16 on mps)
+logits dtype: torch.float16 | loss dtype: torch.float32
+torch.float16: first 4.3127 | last 3.0429 | finite: True
+scaler: off (float32 on mps)
+logits dtype: torch.float32 | loss dtype: torch.float32
+scaler: off (bfloat16 on mps)
+logits dtype: torch.bfloat16 | loss dtype: torch.float32
+run        | last loss |  val bpc |  seconds
+FP32       |    2.5289 |   3.6185 |    11.83
+autocast   |    2.5292 |   3.6186 |    14.73
+bpc diff 0.0002 (tolerance 0.01)
+speedup 0.80x
+no speedup measured -> keep FP32
+use autocast: False -> fall back to FP32

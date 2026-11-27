@@ -1,0 +1,21 @@
+device: cpu | seed: 0
+
+en: prompt 'ROMEO:' | {'max_new_tokens': 200, 'temperature': 1.0, 'top_k': 20}
+ROMEO:
+Hear him!
+
+COMINIUS:
+No, then stir, saint the forlowers to remain
+This world father's devise.
+
+CORIOLANUS:
+Give me your good fetch, here, I'll warrant.
+
+BRUTUS:
+We shall, be said to call malk the hea
+en: tokens 200 | same tokens: True
+en long (block_size 256): tokens 300 | same tokens: True
+
+ko: prompt '이 영화' | {'max_new_tokens': 200, 'temperature': 0.8, 'top_k': 20}
+이 영화를 보여줬다. 감동이라는 것이 좋다.
+ko: tokens 21 | same tokens: True

@@ -30,7 +30,7 @@ def load_model(ckpt_path, device):
 
 
 def encode_prompt(tokenizer, prompt, device):
-    ids = tokenizer.encode(prompt)
+    ids = tokenizer.encode(prompt or ("" if tokenizer.uses_bos_eos else "\n"))
     if tokenizer.uses_bos_eos:
         ids = [tokenizer.bos_id] + ids
     return torch.tensor([ids], dtype=torch.long, device=device)

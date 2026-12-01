@@ -63,7 +63,7 @@ def main():
         f"temperature {args.temperature} | top_k {top_k} | seed {args.seed}"
     )
     idx = torch.tensor(
-        [tok.encode(args.prompt)], dtype=torch.long, device=device
+        [tok.encode(args.prompt or "\n")], dtype=torch.long, device=device
     )
     generator = torch.Generator(device=device).manual_seed(args.seed)
     out = generate(

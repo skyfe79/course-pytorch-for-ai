@@ -145,7 +145,7 @@ def generate_cached(
         if verbose and (step < SHOW_STEPS or step == new_tokens - 1):
             print(
                 f"step {step + 1:2d} | position {position:3d} | "
-                f"cache tokens {cache[0][0].size(2):3d}"
+                f"cache tokens {cache[0][0].size(2) if cache is not None else 0:3d}"
             )
     if stats is not None:
         stats.update(

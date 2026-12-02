@@ -1,0 +1,17 @@
+{
+  "seed": 0,
+  "train_size": 1000,
+  "val_size": 2000,
+  "batch_size": 128,
+  "epochs": 60,
+  "lr": 0.003,
+  "optimizer": "Adam",
+  "hidden": 512,
+  "dropout": 0.5,
+  "patience": null,
+  "patience_values": [
+    2,
+    5,
+    10
+  ]
+}

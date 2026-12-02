@@ -224,5 +224,4 @@ __marimo__/
 **/data/*
 !**/data/*.py
 **/checkpoints/
-**/runs/
 .DS_Store

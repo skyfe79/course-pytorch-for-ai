@@ -1,0 +1,19 @@
+{
+  "seed": 0,
+  "batch_size": 128,
+  "epochs": 15,
+  "lr": 0.001,
+  "subset": 10000,
+  "val_size": 5000,
+  "augment": true,
+  "data_dir": "data",
+  "run_name": "no_batchnorm",
+  "optimizer": "adamw",
+  "weight_decay": 0.05,
+  "warmup_steps": 100,
+  "use_schedule": true,
+  "dropout_p": 0.3,
+  "patience": 3,
+  "he_init": true,
+  "use_batchnorm": false
+}

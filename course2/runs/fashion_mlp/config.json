@@ -1,0 +1,7 @@
+{
+  "seed": 0,
+  "lr": 0.1,
+  "epochs": 5,
+  "batch_size": 256,
+  "model": "MLP(784-256-10)"
+}

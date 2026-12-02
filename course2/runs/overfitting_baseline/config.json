@@ -1,0 +1,12 @@
+{
+  "seed": 0,
+  "epochs": 1000,
+  "lr": 0.01,
+  "optimizer": "Adam",
+  "degree": 9,
+  "hidden": 256,
+  "noise": 0.3,
+  "n_train": 20,
+  "n_test": 200,
+  "device": "cpu"
+}

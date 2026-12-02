@@ -1,0 +1,7 @@
+{
+  "seed": 0,
+  "lr": 0.1,
+  "epochs": 3,
+  "batch_size": 256,
+  "model": "Linear(784, 10)"
+}

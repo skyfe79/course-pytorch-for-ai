@@ -1,0 +1,17 @@
+optimizer,lr,final_loss,diverged
+sgd,0.0001,5.737360943449935,False
+sgd,0.001,4.470450086391688,False
+sgd,0.01,nan,True
+sgd,0.1,nan,True
+momentum,0.0001,4.488135751793892,False
+momentum,0.001,0.004433170703353612,False
+momentum,0.01,nan,True
+momentum,0.1,nan,True
+rmsprop,0.0001,6.21611986707788,False
+rmsprop,0.001,5.584570974705145,False
+rmsprop,0.01,0.9800591310887121,False
+rmsprop,0.1,0.6536806685620286,False
+adam,0.0001,6.885578423123532,False
+adam,0.001,5.867872981057342,False
+adam,0.01,4.213875235651553,False
+adam,0.1,0.009428014947048662,False

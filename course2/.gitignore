@@ -1,10 +1,5 @@
 __pycache__/
 *.py[oc]
 .venv/
-!runs/
-runs/*
-!runs/cifar_classifier/
-runs/cifar_classifier/*/*
-!runs/cifar_classifier/*/model.pt
 !data/*
 !checkpoints/

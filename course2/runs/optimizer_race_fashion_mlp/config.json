@@ -1,0 +1,9 @@
+{
+  "seed": 0,
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "epochs": 5,
+  "batch_size": 256,
+  "warmup_steps": 100,
+  "model": "MLP(784-256-10)"
+}

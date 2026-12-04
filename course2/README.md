@@ -1,4 +1,4 @@
-# PyTorch: From Math to Models 2 — 딥러닝 실전
+# PyTorch 딥러닝 Part 2 — CNN부터 생성 모델 VAE까지
 
 강좌 루트에서 실행합니다.
 

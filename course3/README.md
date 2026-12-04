@@ -1,4 +1,4 @@
-# PyTorch: From Math to Models 3 — 시퀀스 모델
+# PyTorch 딥러닝 Part 3 — RNN부터 직접 만드는 GPT까지
 
 강좌 루트에서 실행합니다.
 

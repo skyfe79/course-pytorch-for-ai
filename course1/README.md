@@ -1,4 +1,4 @@
-# PyTorch: From Math to Models 1 — 기초
+# PyTorch 딥러닝 Part 1 — 텐서부터 손글씨 숫자 인식기까지
 
 강좌 루트에서 실행합니다.
 

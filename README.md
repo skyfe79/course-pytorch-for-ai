@@ -1,13 +1,13 @@
-# PyTorch: From Math to Models — 실습 저장소
+# PyTorch 딥러닝 — 실습 저장소
 
 강좌 세 개의 실습 코드가 이 저장소 하나에 들어 있습니다. 강좌마다 폴더가 따로 있고, 폴더마다
 패키지 설정(`pyproject.toml`·`uv.lock`)도 따로 있습니다. 듣고 있는 강좌의 폴더 하나만 사용하면 됩니다.
 
 | 폴더 | 강좌 | 태그 |
 | :--- | :--- | :--- |
-| `course1/` | PyTorch: From Math to Models 1 — 텐서에서 숫자 인식기까지 | `c1_ep_NNN` |
-| `course2/` | PyTorch: From Math to Models 2 — 딥러닝 실전 | `c2_ep_NNN` |
-| `course3/` | PyTorch: From Math to Models 3 — 시퀀스 모델 | `c3_ep_NNN` |
+| `course1/` | PyTorch 딥러닝 Part 1 — 텐서부터 손글씨 숫자 인식기까지 | `c1_ep_NNN` |
+| `course2/` | PyTorch 딥러닝 Part 2 — CNN부터 생성 모델 VAE까지 | `c2_ep_NNN` |
+| `course3/` | PyTorch 딥러닝 Part 3 — RNN부터 직접 만드는 GPT까지 | `c3_ep_NNN` |
 
 `shared/`와 `scripts/`는 강좌 사이에 공통 코드를 맞추는 관리용 폴더입니다. 수강할 때는 쓰지 않습니다.
 강좌에서 쓰는 공통 코드는 각 강좌 폴더의 `common/`에 이미 들어 있습니다.
